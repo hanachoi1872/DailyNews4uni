@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<!--
+  Daily Compass — BRIEFING 데이터 사용법
+  이 파일을 수정할 때는 스타일 정의와 렌더링 스크립트 로직은 건드리지 말고,
+  본문에 있는 실제 BRIEFING 데이터 객체의 값만 매일 새로 채워 넣으세요.
+
+  필수 필드: dateLabel, city, mood, headliners[3], catchup, sections[5], story, industry, bcg
+  탭은 정확히 7개: 세계 / 글로벌 경제·시장 / 한국 경제·시장 / 테크·AI / 일본 경제·시장 / 산업 소개 / BCG 인사이트
+  (생각거리·일정 섹션은 폐지됨 — think/calendar 필드는 더 이상 사용하지 않습니다)
+
+  ▸ indices (선택, array) — 페이지 맨 위 주가지수 바. 없으면 자동으로 숨겨집니다.
+    [{ name: "코스피", value: "3,412.5", changePct: "+1.8", note: "최근 1개월 평균 대비 높은 수준" }, ...]
+
+  ▸ story (필수, string) — "오늘의 이야기". 오늘 다룬 모든 기사를 스토리텔링 형식으로 훑어주는 글.
+    헤드라인 바로 아래에 표시됩니다. 문단을 나누려면 줄바꿈(\n)을 사용하세요.
+
+  ▸ sections[5] — 각 section의 items 배열 안 f1(무슨 일)/f2(그동안의 이야기)/f3(So What)는
+    각각 최소 3~4문장 분량으로 작성합니다 (짧은 한두 줄 요약 금지).
+
+  ▸ industry (필수, object) — "오늘의 산업 소개".
+    { name: "산업 이름", valueChain: "밸류체인 한 줄(MECE)", bm: "비즈니스모델 1~2줄", ksf: "경쟁력 요소 1~2줄", issue: "최대 이슈(주요 플레이어 포함) 1~2줄" }
+
+  ▸ bcg (필수, array, 1개) — "BCG 인사이트".
+    [{ titleKo: "한글 제목", title: "원제", url: "https://www.bcg.com/...", summary: "3~4문장 요약", soWhat: "한 문장 시사점" }]
+
+  ▸ hkmarket (선택, object) — "한경코리아마켓". 유튜브 아침 방송 자막을 주제별로 정리한 8번째 탭.
+    없으면 자동으로 숨겨집니다 (예: 자막 추출 실패, 또는 이 필드를 채우지 않는 발행 경로).
+    { videoTitle: "영상 제목", videoUrl: "https://www.youtube.com/watch?v=...", broadcastLabel: "2026.08.14 (금) 8:00 방송",
+      topics: [{ topic: "주제 제목", detail: "2~4문장 요약" }, ...] }
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Compass — 2026.11.30</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#EBF3FA;--card:#FFFFFF;--ink:#211D2B;--ink-soft:#645C74;--line:#DAD5E2;--accent:#1E7FBF;--accent-ink:#0B4A73;--accent-soft:rgba(30,127,191,.12);--warm:#2E6F95;--warm-soft:rgba(46,111,149,.12);--up:#C4453C;--down:#2B62C9;--flat:#7B7787;--display:'Noto Sans KR','Malgun Gothic',sans-serif;--body:'Noto Sans KR','Malgun Gothic',system-ui,-apple-system,sans-serif;--mono:'Noto Sans KR','Malgun Gothic',sans-serif;--maxw:860px;}
+  [data-theme="dark"]{--paper:#131019;--card:#1C1826;--ink:#EDE9F4;--ink-soft:#A79FBA;--line:#322B42;--accent:#7DD3FC;--accent-ink:#7DD3FC;--accent-soft:rgba(125,211,252,.14);--warm:#E39358;--warm-soft:rgba(227,147,88,.13);--up:#F0736A;--down:#6E9BEF;--flat:#8D889B;}
+  *{box-sizing:border-box} html{scroll-behavior:smooth} @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.66;-webkit-font-smoothing:antialiased} a{color:inherit} .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+  .masthead{padding:36px 0 20px;border-bottom:2.5px solid var(--ink)} .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--accent-ink);font-weight:600;display:flex;gap:10px;align-items:center} .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2.6s ease-in-out infinite} @media (prefers-reduced-motion:reduce){.eyebrow .dot{animation:none}} @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .title{font-family:var(--display);font-weight:800;font-size:clamp(34px,7vw,56px);line-height:1.05;letter-spacing:-.01em;margin:12px 0 0} .title .amp{color:var(--accent-ink)}
+  .meta{margin-top:12px;font-family:var(--mono);font-size:12.5px;color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center} .meta b{color:var(--ink);font-weight:600}
+  .mood{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:7px 13px;border:1.5px solid var(--accent);border-radius:999px;background:var(--accent-soft);font-size:13px;font-weight:700}
+  .lead{margin:20px 0 6px;padding:17px 20px 18px;background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 10px 10px 0} .lead .k{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent-ink);font-weight:600}
+  .heads{margin:10px 0 0;padding:0;list-style:none;counter-reset:h;display:grid;gap:9px} .heads li{position:relative;padding-left:32px;font-family:var(--display);font-weight:700;font-size:15.5px;line-height:1.45} .heads li::before{counter-increment:h;content:counter(h);position:absolute;left:0;top:2px;font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--accent-ink);border:1px solid var(--accent-ink);border-radius:5px;width:20px;height:20px;display:grid;place-items:center}
+  .catchup{margin:18px 0 0;background:var(--card);border:1.5px solid var(--warm);border-radius:14px;padding:18px 20px} .catchup .ck{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--warm);font-weight:700} .catchup h3{margin:7px 0 4px;font-family:var(--display);font-size:19px;font-weight:800} .catchup .intro{margin:0 0 12px;font-size:13.5px;color:var(--ink-soft)}
+  .tl{margin:0;padding:0;list-style:none;border-left:2px solid var(--warm);margin-left:6px} .tl li{position:relative;padding:0 0 12px 18px;font-size:13.5px} .tl li::before{content:"";position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--paper);border:2.5px solid var(--warm)} .tl .d{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--warm);display:block}
+  .catchup .why{margin:12px 0 0;padding:11px 13px;background:var(--warm-soft);border-radius:9px;font-size:13.5px} .catchup .why b{color:var(--warm)}
+  nav.bar{position:sticky;top:0;z-index:30;margin-top:20px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--paper) 88%, transparent);backdrop-filter:blur(10px)} .bar__in{max-width:var(--maxw);margin:0 auto;padding:9px 20px;display:flex;align-items:center;gap:8px}
+  .navlinks{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1} .navlinks::-webkit-scrollbar{display:none} .navlinks a{flex:0 0 auto;text-decoration:none;font-size:13px;font-weight:600;color:var(--ink-soft);padding:6px 11px;border-radius:8px;white-space:nowrap} .navlinks a .n{font-family:var(--mono);color:var(--accent-ink);margin-right:5px;font-size:11.5px} .navlinks a:hover{background:var(--accent-soft);color:var(--ink)} .navlinks a.active{background:var(--ink);color:var(--paper)} .navlinks a.active .n{color:var(--paper)}
+  .tools{display:flex;gap:6px} .tools button{font-family:var(--body);font-size:12.5px;font-weight:600;color:var(--ink-soft);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 9px;cursor:pointer} .tools button:hover{color:var(--ink);border-color:var(--accent)} .tools button:focus-visible,.navlinks a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .block{padding:26px 0 4px} .shead{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:8px} .shead .no{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent-ink)} .shead h2{font-family:var(--display);font-weight:800;font-size:21px;margin:0} .shead .slug{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ink-soft)}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden} .item__head{width:100%;display:flex;align-items:flex-start;gap:10px;padding:13px 15px;background:none;border:0;cursor:pointer;text-align:left;font-family:var(--body);color:var(--ink)} .tag{flex:0 0 auto;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.04em;padding:3px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent-ink);margin-top:2px} .item__title{font-weight:700;font-size:15px;line-height:1.45} .item__src{font-family:var(--mono);font-size:11px;color:var(--ink-soft)} .item__src a{color:var(--accent-ink)} .chev{margin-left:auto;flex:0 0 auto;color:var(--ink-soft);transition:transform .2s} .item.open .chev{transform:rotate(180deg)}
+  .item__wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s ease} .item.open .item__wrap{grid-template-rows:1fr} .item__body{overflow:hidden} .item__inner{padding:2px 15px 15px;display:grid;gap:9px}
+  .field{display:grid;grid-template-columns:92px 1fr;gap:10px;font-size:13.5px} .field .lab{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.04em;color:var(--accent-ink);padding-top:3px} .field.story .lab{color:var(--warm)} .field.story .val{background:var(--warm-soft);border-radius:8px;padding:9px 11px} .field .val b{color:var(--accent-ink)} @media (max-width:520px){.field{grid-template-columns:1fr}.field .lab{padding-top:0}}
+  .terms{margin-top:2px;padding:10px 12px;border:1px dashed var(--line);border-radius:9px;background:color-mix(in srgb,var(--paper) 55%, transparent)} .terms .th{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.06em;color:var(--ink-soft);margin-bottom:5px} .terms .t{font-size:12.8px;color:var(--ink-soft);line-height:1.6;margin:2px 0} .terms .t b{color:var(--ink);font-weight:700}
+  .jword{margin-top:2px;padding:10px 12px;border-radius:9px;background:var(--accent-soft);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap} .jword .jw-badge{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--accent-ink);white-space:nowrap} .jword .jw-text{font-size:13px;color:var(--ink);line-height:1.6} .jword .jw-text b{font-family:var(--display);font-size:15px} .jword .jw-r{color:var(--ink-soft);font-size:12px}
+  footer{margin:34px 0 46px;padding-top:14px;border-top:2.5px solid var(--ink);font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);line-height:1.8} footer a{color:var(--accent-ink)} @media print{nav.bar{display:none} .item__wrap{grid-template-rows:1fr!important}}
+  .dailystory{margin:18px 0 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px} .dailystory .sk{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-ink);font-weight:700} .dailystory p{margin:12px 0 0;font-size:15.5px;line-height:1.9;color:var(--ink)} .dailystory p:first-of-type{margin-top:10px}
+  .industrycard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px} .industrycard .ik{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-ink);font-weight:700} .industrycard .iname{margin:8px 0 0;font-family:var(--display);font-size:19px;font-weight:800} .industrycard .ifields{margin-top:12px;display:grid;gap:9px}
+  .idxbar{max-width:var(--maxw);margin:0 auto;padding:12px 20px 0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none} .idxbar::-webkit-scrollbar{display:none}
+  .idxcard{flex:0 0 auto;min-width:128px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+  .idxcard .iname2{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);font-weight:600}
+  .idxcard .ival{font-family:var(--display);font-weight:800;font-size:16px;margin-top:2px}
+  .idxcard .ichg{font-family:var(--mono);font-size:12px;font-weight:700;margin-top:2px}
+  .idxcard .ichg.up{color:var(--up)} .idxcard .ichg.down{color:var(--down)} .idxcard .ichg.flat{color:var(--flat)}
+  .idxcard .inote{font-size:11px;color:var(--ink-soft);margin-top:4px;line-height:1.4;max-width:160px}
+  .bcgitem{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 17px;margin-bottom:10px} .bcgitem .btitle{font-family:var(--display);font-weight:700;font-size:15.5px} .bcgitem .borig{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);margin-top:3px;font-style:italic} .bcgitem .bsum{margin:9px 0 0;font-size:13.5px;line-height:1.7;color:var(--ink)} .bcgitem .bsw{margin-top:9px;padding:9px 11px;background:var(--accent-soft);border-radius:8px;font-size:12.8px} .bcgitem .bsw b{color:var(--accent-ink)} .bcgitem .blink{margin-top:9px;display:inline-block;font-family:var(--mono);font-size:11.5px;color:var(--accent-ink);text-decoration:none}
+  .hkmeta{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-bottom:10px;font-size:13px;color:var(--ink-soft)} .hkmeta a{color:var(--accent-ink);font-weight:600}
+  .hktopic{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-bottom:9px} .hktopic .httl{font-family:var(--display);font-weight:700;font-size:14.5px} .hktopic .hdet{margin-top:6px;font-size:13.3px;line-height:1.7;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="idxbar" id="indices"></div>
+<div class="wrap"><header class="masthead"><div class="eyebrow"><span class="dot"></span>WORLD · ECONOMY · TECH — 매일 아침 5분</div><h1 class="title">Daily <span class="amp">Compass</span></h1><div class="meta" id="meta"></div><div class="mood" id="mood"></div><div class="lead"><span class="k">오늘의 3분 — 이것만 읽어도 OK</span><ol class="heads" id="heads"></ol></div><div class="dailystory" id="story"></div><div class="catchup" id="catchup"></div></header></div>
+<nav class="bar"><div class="bar__in"><div class="navlinks" id="nav"></div><div class="tools"><button id="toggleAll" type="button">전체 <span id="toggleAllLabel">접기</span></button><button id="theme" type="button" aria-label="테마 전환">◐</button><button id="print" type="button" aria-label="인쇄">⏏</button></div></div></nav>
+<main class="wrap" id="main"></main>
+<script>
+const BRIEFING = {
+  "indices": [
+    {
+      "name": "코스피",
+      "value": "5,048.20",
+      "changePct": "+2.70",
+      "note": "11/30(월) 오전 9시5분 기준 — 반도체 랠리·증안펀드 기대에 개장 직후 급등하며 '오천피' 재돌파"
+    },
+    {
+      "name": "코스닥",
+      "value": "721.90",
+      "changePct": "+1.82",
+      "note": "11/30(월) 개장가 기준 — 코스피와 동반 상승, 반도체 소부장 중심 강세"
+    },
+    {
+      "name": "나스닥",
+      "value": "24,129.50",
+      "changePct": "+2.31",
+      "note": "11/27(금) 종가 — 월요일 오전 한국시간 기준 다음 거래 전, 1년 넘는 기간 중 최대 주간 상승 마감 유지"
+    },
+    {
+      "name": "다우존스",
+      "value": "50,774.94",
+      "changePct": "+1.18",
+      "note": "11/27(금) 종가 — 추수감사절 연휴 조기폐장 이후 레벨 유지, 월요일 밤(한국시간) 재개장 예정"
+    },
+    {
+      "name": "닛케이225",
+      "value": "57,499.16",
+      "changePct": "+0.86",
+      "note": "가장 최근 확인된 거래일(11/26 목) 종가 기준 — 이후 거래일 수치는 미확인으로 유지"
+    }
+  ],
+  "dateLabel": "2026년 11월 30일 (월)",
+  "city": "Seoul",
+  "mood": "오늘은 '숫자가 서로 다른 얘기를 하는' 엇박자의 하루예요. 우크라이나에서는 종전 협상이 계속되는 와중에도 공습이 오히려 커졌고, 미국은 경기과열이 아니라 전쟁발 유가 탓에 금리 인상 확률이 97%까지 치솟았어요. 한국에서는 10월 산업생산이 '트리플 감소'를 기록한 바로 그날 코스피가 반도체 랠리로 '오천피'를 되찾았고, 직원 25명짜리 AI 보안 스타트업은 스텔스 모드를 벗어난 지 3개월 만에 유니콘이 됐어요.",
+  "headliners": [
+    "러시아가 우크라이나 전역에 드론·미사일 공격을 퍼부어 최소 5명이 숨졌고, 러시아는 자국 상공에서 우크라이나 드론 1017기를 격추했다고 주장했어요 — 종전 협상이 이어지는 와중에도 공습은 오히려 격화되고 있어요.",
+    "미 연준이 선호하는 물가지표(PCE)가 10월 3.8%로 5개월 만에 최고치를 기록하면서 12월 FOMC에서 금리를 올릴 확률이 97%까지 치솟았는데, 그 원인은 경기과열이 아니라 이란전쟁발 유가 충격이에요.",
+    "10월 산업생산·소비·투자가 두 달 만에 동시에 줄어든 '트리플 감소'가 발표된 날, 코스피는 반도체 랠리와 10조7600억원 증시안정펀드 효과로 2%대 급등해 '오천피'(5000선)를 다시 넘어섰어요."
+  ],
+  "catchup": {
+    "topic": "엔비디아 황젠쉰 스캔들 한 달 — 사퇴부터 전격 복귀, 그리고 '청문회 주간' 코앞까지",
+    "intro": "지난 10월말 미국 당국이 엔비디아 CEO 황젠쉰(젠슨 황)을 겨냥한 중국 스파이 공작을 수사 중이라는 사실이 알려지면서 시작된 스캔들이 한 달 넘게 이어지고 있어요. 황젠쉰은 결국 사퇴했다가 보름도 안 돼 다시 복귀하는 반전을 겪었고, 이제는 바로 이번 주(12월1~3일) 사흘 연속 의회에 출석하는 '청문회 주간'을 코앞에 두고 있어요. 10월 말부터 지금까지의 흐름을 정리해볼게요.",
+    "timeline": [
+      {
+        "d": "2026.10.29",
+        "e": "미국 당국이 엔비디아 CEO 황젠쉰을 겨냥한 중국 스파이 공작을 수사해왔다는 사실이 보도됐어요. 메가스피드 임원 앨리스 황이 베이징에 정보를 흘린 스파이로 의심받았고, 황젠쉰과의 개인적 친분이 도마에 올랐어요."
+      },
+      {
+        "d": "2026.11.12~13",
+        "e": "민주당 의원들이 엔비디아에 황젠쉰과 트럼프 행정부 간의 '스킴'을 추궁하는 서한을 보내며 조사에 착수했고, 황젠쉰은 의회 증언에 동의했어요. 같은 주 수출이 금지된 엔비디아 칩이 중국의 최신 AI 모델에 쓰인 사실도 드러났어요."
+      },
+      {
+        "d": "2026.11.13",
+        "e": "황젠쉰이 CEO직에서 사퇴했다는 소식에 엔비디아 주가가 며칠 사이 28% 급락했고, 브로드컴·인텔·AMD 등 경쟁사 주가는 반사이익을 봤어요."
+      },
+      {
+        "d": "2026.11.16~17",
+        "e": "트럼프 대통령이 황젠쉰의 스캔들이 국가안보를 위협하지 않았다고 밝혔지만, 엔비디아 이사회 의장 하비 존스는 황젠쉰을 CEO로 재선임할 계획이 없다고 선을 그었어요. 미 증권거래위원회(SEC)가 엔비디아에 대한 조사에 착수했고, 엔비디아는 중국向 H200 칩 판매를 중단하기로 했어요."
+      },
+      {
+        "d": "2026.11.17~18",
+        "e": "황젠쉰이 하원 3개 위원회와 상원 은행위원회의 증언 요청을 모두 받아들이면서, 12월1일 하원 비공개 인터뷰, 12월2일 엔비디아 법률고문 팀 테터의 하원 증언, 12월3일 팀 스콧 상원 은행위원장이 요청한 상원 공개청문회로 이어지는 사흘짜리 '청문회 주간' 일정이 처음으로 구체화됐어요."
+      },
+      {
+        "d": "2026.11.23",
+        "e": "엔비디아 이사회가 '미국 정부 고위층의 의견'을 받았다며 전격적으로 황젠쉰을 CEO로 복귀시켰어요. 트럼프 대통령이 이를 공개 지지했고, 상원의원들 사이에서는 '무모하다'(코닌 의원)는 비판과 '이사회가 여전히 의회에 답할 게 많다'(워런 의원)는 반응이 동시에 나왔어요."
+      },
+      {
+        "d": "2026.11.25",
+        "e": "엔비디아와 황젠쉰이 메가스피드를 둘러싼 핵심 질문들—반도체가 실제로 중국에 유출됐는지, 미국 정부의 어느 부서가 복귀를 승인했는지—에 여전히 명확히 답하지 못하고 있다는 분석이 나왔어요."
+      },
+      {
+        "d": "2026.11.30 (오늘)",
+        "e": "황젠쉰의 '청문회 주간'이 바로 이번 주로 확정됐어요. 12월1일 하원 비공개 인터뷰, 12월2일 테터 법률고문의 하원 증언, 12월3일 상원 공개청문회가 사흘 연속 예정돼 있고, 이제 첫 일정까지 단 하루만 남았어요."
+      }
+    ],
+    "why": "<b>컨설턴트 관점</b> 이 한 달의 흐름이 보여주는 패턴은, CEO 한 명을 둘러싼 개인적 스캔들이 '사퇴'라는 가장 강한 조치로 일단 봉합된 뒤에도 '복귀'라는 더 큰 반전으로 되돌아올 수 있고, 그 여진이 '청문회 주간'처럼 훨씬 더 공식적이고 장기적인 절차로 이어질 수 있다는 점이에요. 엔비디아 이사회가 처음엔 재선임 계획이 없다고 공식적으로 선을 그었다가 일주일 만에 '정부 고위층 의견'을 이유로 입장을 뒤집었다는 사실은, 이런 결정이 회사 내부 판단만으로 끝나지 않고 외부(정부) 압력에 의해 뒤집힐 수 있다는 걸 보여줘요. 황젠쉰이 하원과 상원 양쪽의 증언 요청을 모두 받아들이면서 사흘 연속 청문회라는 보기 드문 밀도의 일정이 짜였다는 점도 눈여겨볼 만한데, 의회가 이걸 'CEO 개인의 처신' 문제가 아니라 미국의 반도체 수출통제 체계 전반의 문제로 보고 있다는 뜻이에요. 컨설팅 관점에서는 핵심 경영진 리스크를 진단할 때 '누가 사퇴했는가, 누가 복귀했는가' 같은 인사 이벤트 자체보다, 그 리스크가 얼마나 공식적인 절차(청문회, 조사)로 확대되는지를 함께 추적해야 그 기업의 실질적인 거버넌스 리스크를 가늠할 수 있어요."
+  },
+  "sections": [
+    {
+      "id": "world",
+      "no": "01",
+      "title": "세계",
+      "slug": "World",
+      "items": [
+        {
+          "tag": "러시아우크라이나드론공격5명사망평화협상중격화",
+          "title": "러시아, 우크라이나 전역에 드론·미사일 공격…평화협상 중에도 사상자 속출",
+          "source": {
+            "name": "ABC News",
+            "url": "https://abcnews.com/International/wireStory/russian-attacks-kill-3-ukraine-moscow-downed-1000-138511552",
+            "date": "2026.11.29"
+          },
+          "f1": "ABC뉴스는 11월29일(일) 러시아가 우크라이나 전역에 드론과 미사일 공격을 퍼부어 최소 5명이 숨지고 20명 넘게 다쳤다고 보도했어요. 매체는 우크라이나 공군이 밤사이 러시아가 드론 140기를 발사했고 이 가운데 101기를 격추하거나 무력화했다고 밝혔다고 전했어요. 매체는 빈니차주에서 2명, 오데사 공격으로 1명, 자포리자주에서는 유도폭탄에 어머니 1명이 각각 숨졌고 하르키우에서는 9명이 다쳤다고 전했어요. 매체는 같은 날 러시아 국방부가 자국 19개 지역과 러시아가 점령한 크림반도 상공에서 우크라이나 드론 1017기를 격추했다고 주장했고, 벨고로드주에서는 드론 공격으로 1명이 숨지고 6명이 다쳤다고 밝혔다고 전했어요.",
+          "f2": "매체는 우크라이나 젤렌스키 대통령이 러시아가 다가오는 추위를 노려 에너지 기반시설을 공격하고 있다고 말했다고 전했어요. 매체는 최근 공습이 여러 지역의 변전소를 겨냥했다고 전했어요. 매체는 러시아 국방부가 전날 밤 집계로는 이보다 훨씬 많은 드론 수를 발표했었다며, 이는 전쟁 발발 이후 보고된 수치 중 가장 높은 수준 중 하나라고 전했어요. 매체는 러시아와 우크라이나가 미국이 중재하는 종전 협상을 진행하는 와중에도 최근 몇 달간 공중전을 오히려 확대해왔다고 짚었어요.",
+          "f3": "이 사례가 보여주는 건, '평화협상이 진행 중'이라는 사실과 '실제 전투가 잦아들고 있다'는 사실이 전혀 다른 이야기일 수 있다는 점이에요. 미국이 중재하는 종전 협상이 이어지는 와중에도 양측의 드론 공격 규모가 오히려 전쟁 최대 수준으로 커졌다는 사실은, 협상 테이블 위의 진전과 전장의 현실이 반드시 같은 방향으로 움직이지는 않는다는 걸 보여줘요. 러시아가 '겨울철 에너지 기반시설'을 겨냥한다는 점도 주목할 만한데, 이는 군사적 승리보다 민간의 피로감을 높여 협상력을 키우려는 전략으로 읽혀요. 컨설팅 관점에서는 지정학적 리스크를 평가할 때 '협상이 열리고 있는가'보다 '그 협상 기간 동안 실제 충돌 강도가 어떻게 움직이는가'를 따로 추적해야, 종전 전망에 대한 섣부른 낙관을 피할 수 있어요."
+        }
+      ]
+    },
+    {
+      "id": "econ",
+      "no": "02",
+      "title": "글로벌 경제·시장",
+      "slug": "Economy",
+      "items": [
+        {
+          "tag": "美PCE10월38퍼센트5개월최고12월FOMC금리인상확률97퍼센트",
+          "title": "美 PCE 물가 10월 3.8%로 5개월 최고…12월 금리 인상 확률 97%로",
+          "source": {
+            "name": "ABC News",
+            "url": "https://abcnews.com/Business/inflation-report-provide-feds-preferred-gauge-prices-ahead/story?id=138410424",
+            "date": "2026.11.25"
+          },
+          "f1": "ABC뉴스는 11월25일(수) 미 연방준비제도(Fed)가 가장 선호하는 물가지표인 개인소비지출(PCE) 가격지수가 10월 기준 전년 대비 3.8% 올랐다고 보도했어요. 매체는 이 수치가 9월의 3.6%보다 높아졌고, 이코노미스트들의 예상치와 정확히 일치했다고 전했어요. 매체는 이 수치가 5개월 만에 가장 높은 연간 PCE 물가상승률이라고 전했어요. 매체는 CME그룹의 '페드워치' 도구를 인용해 다음달(12월) FOMC 회의에서 기준금리를 0.25%포인트 올릴 확률이 약 97%까지 치솟았다고 전했어요.",
+          "f2": "매체는 이번 물가 상승이 뜨겁게 나온 소비자물가지수(CPI) 발표 이후에 나왔다고 전했어요. 매체는 지난 2월 이란전쟁이 촉발한 글로벌 원유 공급 부족 사태 이후, 유가가 전체 물가상승률의 상당 부분을 차지해왔다고 전했어요. 매체는 전국 평균 휘발유 가격이 갤런당 3.58달러로 최근 다소 낮아졌다고 전했어요. 매체는 연준 내부에서도 인상 폭을 두고 이견이 있다며, 크리스토퍼 월러 이사가 12월에 0.5%포인트의 '빅스텝' 인상을 지지했고 다른 한 명의 이사도 이에 동의할 수 있다는 관측이 나온다고 전했어요.",
+          "f3": "이 사례가 보여주는 건, 지금 연준이 고민하는 '금리 인상'이 통상적인 경기과열 대응이 아니라 전쟁이 촉발한 유가 충격에서 비롯된 특수한 상황이라는 점이에요. 물가상승률이 오르는 이유가 '경제가 너무 뜨겁다'가 아니라 '이란전쟁으로 기름값이 계속 비싸다'는 데 있다면, 금리를 올려도 정작 문제의 원인(지정학적 유가 충격)은 해결되지 않을 수 있어요. 그런데도 일부 연준 이사가 0.25%포인트가 아니라 0.5%포인트의 '빅스텝'까지 검토한다는 사실은, 연준이 유가발 물가를 방치하면 기대 인플레이션 자체가 굳어질 걸 더 우려하고 있다는 신호예요. 컨설팅 관점에서는 중앙은행의 통화정책을 평가할 때 '금리를 올리는가 내리는가'라는 방향성보다, '그 물가 상승의 근본 원인이 통화정책으로 해결 가능한 영역인가'를 먼저 구분해야 정책의 실효성을 제대로 가늠할 수 있어요."
+        }
+      ]
+    },
+    {
+      "id": "korea",
+      "no": "03",
+      "title": "한국 경제·시장",
+      "slug": "Korea",
+      "items": [
+        {
+          "tag": "10월산업생산소비투자트리플감소반도체생산74퍼센트감소",
+          "title": "10월 생산·소비·투자 '트리플 감소'…반도체 생산 7.4%↓",
+          "source": {
+            "name": "한국경제",
+            "url": "https://www.hankyung.com/article/2026113077927",
+            "date": "2026.11.30"
+          },
+          "f1": "한국경제는 11월30일(월) 국가데이터처가 발표한 10월 산업활동동향을 인용해, 전산업생산지수가 전월보다 2.1% 줄었다고 보도했어요. 매체는 같은 기간 소비(소매판매)가 4.2%, 투자(설비투자)가 0.9% 각각 줄어, 생산·소비·투자가 두 달 만에 동시에 감소하는 '트리플 감소'가 나타났다고 전했어요. 매체는 이 가운데 반도체 생산이 전월보다 7.4% 줄어 감소폭이 가장 컸다고 전했어요. 매체는 광공업 생산과 서비스업 생산도 함께 둔화됐다고 전했어요.",
+          "f2": "매체는 정부가 이번 감소를 일시적 기저효과와 자동차·반도체 업종의 생산조정 영향으로 설명했다고 전했어요. 매체는 지난 8~9월 생산이 높은 수준을 유지했던 터라 10월에는 상대적으로 줄어든 것으로 보인다는 분석도 함께 전했어요. 매체는 이번 지표가 같은 날 코스피가 반도체주 강세로 '오천피'를 회복한 것과 맞물려, 실물경제 지표와 금융시장 분위기가 엇갈리는 모습을 보였다고 전했어요. 매체는 투자(설비투자) 감소세가 이어지는 점에 대해 전문가들이 기업의 투자 심리 회복이 아직 더디다는 신호로 해석한다고 전했어요.",
+          "f3": "이 사례가 보여주는 건, '증시가 오른다'는 사실과 '실물경제가 좋아진다'는 사실이 같은 날에도 정반대 방향으로 움직일 수 있다는 점이에요. 코스피가 반도체주 강세로 5000선을 되찾은 바로 그날, 정부 통계는 반도체 생산이 7.4% 줄었다고 발표했는데, 이는 주가가 '현재의 생산량'보다 '미래의 기대'를 먼저 반영한다는 걸 보여줘요. 생산·소비·투자가 동시에 꺾인 '트리플 감소'가 일시적 기저효과인지, 더 큰 둔화의 시작인지는 아직 다음 달 지표를 더 봐야 판단할 수 있어요. 컨설팅 관점에서는 경기를 진단할 때 주가지수 같은 '시장 지표'와 산업활동지수 같은 '실물 지표'를 반드시 함께 봐야, 어느 한쪽만 보고 경기 흐름을 오판하는 걸 피할 수 있어요."
+        },
+        {
+          "tag": "코스피오천피회복반도체랠리증안펀드10조7600억필라델피아반도체지수46퍼센트",
+          "title": "코스피, 2%대 급등해 '오천피' 회복…반도체 랠리에 증안펀드까지",
+          "source": {
+            "name": "한국경제",
+            "url": "https://www.hankyung.com/article/2026113080176",
+            "date": "2026.11.30"
+          },
+          "f1": "한국경제는 11월30일(월) 코스피가 개장 직후 전 거래일보다 1.98% 오른 5012.87에 거래를 시작하며 '오천피'(5000선)를 다시 넘어섰다고 보도했어요. 매체는 오전 9시5분 기준으로는 상승폭이 2.70%(132.52포인트)까지 커져 5048.20을 기록했다고 전했어요. 매체는 같은 시각 코스닥지수도 1.82% 오른 721.90에서 출발했다고 전했어요. 매체는 삼성전자와 SK하이닉스 등 국내 반도체 대형주가 나란히 강세를 보이며 지수 상승을 이끌었다고 전했어요.",
+          "f2": "매체는 전날 미국 필라델피아반도체지수가 4.69% 급등한 영향이 국내 증시로 이어졌다고 전했어요. 매체는 국내 금융권이 증시안정펀드(증안펀드)에 10조7600억원 규모의 출자금을 납입하기로 결정했고, 30일 금융위원회 회의에서 펀드의 확대·가동 방안이 논의될 예정이라고 전했어요. 다른 한국경제 기사는 이 펀드 규모를 20조원까지 늘리는 방안도 함께 검토되고 있다고 전했어요. 매체는 이런 정책 기대와 반도체 업황 개선 기대가 동시에 맞물리며 투자심리가 살아났다고 전했어요.",
+          "f3": "이 사례가 보여주는 건, 국내 증시가 '해외 반도체 업황'과 '국내 정책 안전판'이라는 두 요인에 동시에 크게 흔들린다는 점이에요. 미국 필라델피아반도체지수 하나의 하루 등락이 다음날 한국 증시 전체의 방향을 좌우할 만큼, 한국 증시의 반도체 의존도가 구조적으로 크다는 걸 다시 보여준 사례예요. 동시에 금융당국이 6년간 한 번도 실제 가동하지 않았던 증안펀드를 이번에는 20조원까지 늘려 실제 투입을 검토한다는 점은, 당국도 이번 변동성을 가볍게 보지 않는다는 신호로 읽혀요. 컨설팅 관점에서는 특정 국가 증시의 리스크를 평가할 때 지수 전체의 등락보다, 그 등락을 설명하는 상위 몇 개 종목(또는 업종)의 비중이 얼마나 큰지를 먼저 확인해야 진짜 리스크의 크기를 가늠할 수 있어요."
+        }
+      ]
+    },
+    {
+      "id": "tech",
+      "no": "04",
+      "title": "테크·AI",
+      "slug": "Tech & AI",
+      "items": [
+        {
+          "tag": "코마AI사이버보안스텔스3개월유니콘10억달러시리즈A",
+          "title": "스텔스 탈출 3개월 만에 유니콘…AI 보안 스타트업 코마, 10억달러 밸류",
+          "source": {
+            "name": "TechCrunch",
+            "url": "https://techcrunch.com/2026/11/16/cybersecurity-ai-startup-corma-reaches-1b-valuation-in-about-3-months/",
+            "date": "2026.11.16"
+          },
+          "f1": "테크크런치는 11월16일(월) AI 사이버보안 스타트업 코마(Corma)가 1억2500만달러 규모의 시리즈A 투자를 유치하며 기업가치 10억달러를 인정받았다고 보도했어요. 매체는 이 라운드를 NEA가 주도했고, 세쿼이아캐피탈·코슬라벤처스·코튜매니지먼트 등 기존 투자자들도 함께 참여했다고 전했어요. 매체는 코마가 올해 8월 스텔스 모드를 벗어난 지 단 3개월 만에 이번 밸류에이션을 인정받았다고 전했어요. 매체는 이번 투자로 코마의 누적 투자 유치액이 1억8500만달러로 늘었다고 전했어요.",
+          "f2": "매체는 코마가 방어적 사이버보안에 특화된 AI 파운데이션 모델을 직접 훈련시키고, 이를 기존 보안 솔루션과 함께 작동하는 AI 에이전트 형태로 배포하는 회사라고 전했어요. 매체는 지난 10월 심각한 PHP 결함과 리트엘엠(LiteLLM) 보안 사고 등 일련의 보안 사고가 잇따르면서 코마에 대한 관심이 더 커졌다고 전했어요. 매체는 코마의 직원 수가 25명 안팎에 불과하다고 전했어요. 매체는 회사 측이 공개한 수치를 근거로 보도했을 뿐, 10억달러가 신규 투자 전후 중 어느 시점 기준인지는 명확히 밝히지 않았다고 전했어요.",
+          "f3": "이 사례가 보여주는 건, AI 시대의 '유니콘 등극 속도'가 과거와는 비교할 수 없이 빨라졌다는 점이에요. 스텔스 모드를 벗어난 지 3개월 만에 기업가치 10억달러를 인정받았다는 건, 전통적인 스타트업이라면 수년씩 걸렸을 신뢰 축적 과정을 AI 보안이라는 '지금 가장 급한 수요' 하나로 압축했다는 뜻이에요. 그런데 직원이 25명 안팎인 회사가 10억달러 밸류를 받았다는 사실은, 이 가치가 '이미 검증된 실적'이 아니라 '앞으로의 기대'에 크게 의존하고 있다는 뜻이기도 해요. 컨설팅 관점에서는 AI 스타트업의 밸류에이션을 평가할 때 투자 유치 속도나 규모보다, 그 가치가 실제 매출·고객 검증 데이터로 얼마나 뒷받침되는지를 반드시 따로 확인해야 거품과 실체를 구분할 수 있어요."
+        }
+      ]
+    },
+    {
+      "id": "japan",
+      "no": "05",
+      "title": "일본 경제·시장",
+      "slug": "Japan",
+      "items": [
+        {
+          "tag": "일본상장사반기순이익역대최고AI수요엔저교세라환차익120억엔",
+          "title": "일본 상장사, 반기 순이익 역대 최고…AI 수요·엔저가 동시에 밀어줬다",
+          "source": {
+            "name": "Nikkei Asia",
+            "url": "https://asia.nikkei.com/business/companies/corporate-japan-logs-record-first-half-profit-on-ai-demand-soft-yen",
+            "date": "2026.11.25"
+          },
+          "f1": "닛케이아시아는 11월25일(수) 일본 상장기업들이 4~9월(회계연도 상반기) 기준 역대 최고 순이익을 기록했다고 보도했어요. 매체는 이번 호실적을 제조업체들이 이끌었다고 전했어요. 매체는 키옥시아홀딩스와 후지쿠라가 데이터센터 투자 붐에 힘입어 순이익이 크게 늘었다고 전했어요. 매체는 어드반테스트가 매출·영업이익·순이익 모두에서 반기 기준 최고치를 새로 썼다고 전했어요.",
+          "f2": "매체는 이번 실적 호조의 또 다른 축이 엔화 약세라고 전했어요. 매체는 도요타자동차를 포함한 일본 7대 제조업체 중 5곳이 엔화 약세 덕에 흑자 전환하거나 순이익이 늘었다고 전했어요. 매체는 교세라가 엔화 약세 효과만으로 작년 상반기 대비 세전이익이 약 120억엔 늘어난 것으로 추산했다고 전했어요. 매체는 금리 상승의 수혜를 입은 은행업종 순이익도 41.1% 늘었다고 전했어요.",
+          "f3": "이 사례가 보여주는 건, 지금 일본 기업의 '역대급 실적'이 경영 효율화가 아니라 외부 요인 두 가지(AI 데이터센터 수요, 엔화 약세)에 크게 의존하고 있다는 점이에요. 키옥시아나 어드반테스트처럼 반도체·장비 업체가 실적을 이끌었다는 사실은, 일본 제조업의 부활이 AI 인프라 붐이라는 특정 글로벌 수요에 올라탄 결과라는 걸 보여줘요. 교세라 한 곳의 세전이익만 환율 효과로 120억엔(약 1100억원) 늘었다는 사실은, 엔화가 다시 강세로 돌아서는 순간 이 실적의 상당 부분이 그대로 반납될 수 있다는 뜻이기도 해요. 컨설팅 관점에서는 기업 실적을 평가할 때 '얼마나 늘었는가'보다 '그 증가분이 환율·수요 붐 같은 외부 변수에서 왔는지, 자체 경쟁력 개선에서 왔는지'를 구분해야 실적의 지속가능성을 제대로 가늠할 수 있어요.",
+          "vocab": {
+            "w": "為替差益",
+            "r": "kawase sa-eki",
+            "m": "환율 변동으로 기업이 추가로 얻게 되는 이익을 가리키는 일본어 표현이에요. 수출기업이 엔화로 환산한 해외 매출·이익이 엔화 약세 덕에 늘어날 때 특히 자주 쓰여요. 오늘 기사에서 교세라가 엔화 약세 효과만으로 세전이익이 약 120억엔 늘었다고 추산한 대목이 이 '환차익'이 실제로 재무제표에 반영된 사례예요."
+          }
+        }
+      ]
+    }
+  ],
+  "industry": {
+    "name": "AI 사이버보안",
+    "valueChain": "위협 인텔리전스·보안 로그 데이터 수집 → AI 파운데이션 모델 훈련(위협 패턴 학습) → AI 보안 에이전트 배포(기존 SIEM·SOC 솔루션과 연동) → 실시간 위협 탐지·대응 → 기업 보안팀 리포팅·컴플라이언스 인증",
+    "bm": "AI 사이버보안 스타트업은 자체 보안 제품을 처음부터 끝까지 파는 게 아니라, 기업이 이미 쓰고 있는 SIEM·SOC 같은 보안 체계 위에 'AI 에이전트'를 얹어 위협 탐지·대응 속도를 높여주는 구독형(SaaS) 매출 구조라, 고객의 기존 보안 체계를 얼마나 빨리, 많이 자동화해주느냐가 수익의 핵심이다.",
+    "ksf": "① 실제 공격 사례와 보안 로그를 충분히 확보해 AI 모델을 계속 정확하게 훈련시킬 수 있는 데이터 접근력, ② 새로운 취약점(제로데이)이 터질 때마다 며칠 안에 대응 모델을 업데이트하는 속도, ③ '이 AI에게 보안을 맡겨도 되는지'를 금융권·대기업 고객에게 입증하는 신뢰와 레퍼런스",
+    "issue": "AI 보안 스타트업 코마(Corma)는 올해 8월 스텔스 모드를 벗어난 지 단 3개월 만에 기업가치 10억달러(유니콘)를 인정받으며 누적 1억8500만달러를 투자받았지만, 직원 수가 25명 안팎에 불과해 '검증된 실적보다 기대감이 앞선 밸류에이션'이라는 우려도 함께 나오고 있다."
+  },
+  "bcg": [
+    {
+      "titleKo": "AI 인프라, 누가 돈을 낼 것인가 — 2030년 연 2조6000억달러",
+      "title": "Who Pays for AI Infrastructure? $2.6 Trillion by 2030",
+      "url": "https://www.bcg.com/publications/2026/who-pays-for-ai-infrastructure",
+      "summary": "BCG는 2030년까지 AI 인프라를 유지하려면 연간 2조6000억달러 규모의 매출이 필요하다는 분석을 내놨어요. 보고서는 이 금액의 조달 구조를 기업 고객 1조8000억달러, 일반 소비자 3660억달러, 하이퍼스케일러(대형 클라우드 업체) 자체 투자 2040억달러, 피지컬 AI 등 신흥 기술 2000억달러로 나눠 제시했어요. BCG는 이 수치가 데이터센터 인프라 계층에서 2조2700억달러, 여기에 AI 모델 기업 계층의 수익 요건을 더하면 2조3200억달러가 되고, 외부 고객에게 받는 부분에 10%의 마진을 반영해 최종 2조6000억달러가 나온다고 설명했어요. BCG는 기업들이 AI를 제외한 일반 IT에만 2030년에 7조달러 넘게 쓸 것으로 업계가 전망하는 만큼, 이 수요 기반 자체는 현실적이라고 진단했어요.",
+      "soWhat": "오늘 다룬 일본 기업들의 AI 데이터센터 특수나 코마 같은 AI 보안 스타트업의 초고속 성장도 결국 이 2조6000억달러라는 거대한 파이의 한 조각인데, BCG의 분석은 그 파이가 누구의 지갑(기업·소비자·빅테크)에서 나오는지를 숫자로 쪼개 보여줘요. 컨설팅 관점에서는 AI 산업의 성장성을 평가할 때 '시장이 얼마나 커질까'라는 총량 질문보다 '그 돈을 실제로 낼 주체가 기업 고객인지, 소비자인지, 빅테크 자체 투자인지'를 구분해야, 각 플레이어가 노려야 할 진짜 기회를 식별할 수 있어요."
+    }
+  ],
+  "story": "오늘 이야기는 우크라이나에서 시작할게. ABC뉴스에 따르면 11월29일(일) 러시아가 우크라이나 전역에 드론과 미사일을 퍼부어서 최소 5명이 숨지고 20명 넘게 다쳤어. 러시아는 같은 날 자기네 19개 지역과 크림반도 상공에서 우크라이나 드론 1017기를 격추했다고 주장했는데, 이게 전쟁 발발 이후 손꼽히는 수준으로 많은 숫자래. 젤렌스키 우크라이나 대통령은 러시아가 다가오는 추위를 노려서 발전소 같은 에너지 시설을 일부러 공격하고 있다고 말했어. 미국이 중재하는 종전 협상이 계속되고 있는데도 공격 규모는 오히려 커지고 있는 거야 — '협상 중'이라는 말과 '실제로 안전해졌다'는 말이 전혀 다른 얘기일 수 있다는 걸 보여주는 장면이지.\n\n미국 쪽으로 가보면, ABC뉴스에 따르면 연준이 가장 좋아하는 물가지표인 PCE가 10월에 전년보다 3.8% 올랐어. 9월(3.6%)보다 더 오른 거고, 5개월 만에 가장 높은 수치래. 이 숫자 때문에 다음달(12월) 연준 회의에서 기준금리를 0.25%포인트 올릴 가능성이 97%까지 치솟았어. 그런데 이 물가 상승의 진짜 원인은 경제가 너무 뜨거운 게 아니라, 지난 2월 이란전쟁이 터지면서 기름값이 비싸진 거야 — 그래서 금리를 올려도 정작 문제(유가)는 못 잡을 수 있다는 딜레마가 있어. 연준 내부에서는 크리스토퍼 월러 이사가 0.25%포인트가 아니라 한 번에 0.5%포인트를 올리는 '빅스텝'을 검토해야 한다고 주장하기도 했대.\n\n한국으로 넘어오면 완전히 엇갈린 장면이 펼쳐졌어. 한국경제에 따르면 11월30일(월) 발표된 10월 산업활동 지표를 보면 생산이 2.1%, 소비가 4.2%, 투자가 0.9% 모두 줄어서 두 달 만에 '트리플 감소'가 나타났어. 반도체 생산만 따로 보면 7.4%나 줄었대. 그런데 바로 같은 날, 코스피는 개장하자마자 2%대 넘게 급등해서 '오천피'(5000선)를 다시 찾았어 — 오전 9시5분 기준으로는 5048.20까지 올랐더라고. 전날 미국 필라델피아반도체지수가 4.69% 뛴 영향이 넘어온 데다, 국내 금융권이 10조7600억원(일부 보도로는 20조원까지 검토)짜리 증시안정펀드를 가동하기로 하면서 투자자들이 안심한 거야. 반도체 '생산'은 줄었는데 반도체 '주가'는 오히려 뛴 거지 — 주식시장이 지금의 실적보다 앞으로의 기대를 먼저 반영한다는 걸 보여주는 하루였어.\n\n테크 쪽에서는 유니콘 탄생 소식이 있었어. 테크크런치에 따르면 AI 사이버보안 스타트업 코마(Corma)가 1억2500만달러 투자를 유치하면서 기업가치 10억달러를 인정받았어. 놀라운 건 이 회사가 스텔스 모드에서 벗어난 지 딱 3개월 만에 이 밸류에이션을 받았다는 거야 — 올해 8월에 처음 세상에 나와서 11월에 벌써 유니콘이 된 거지. 지난 10월에 터진 심각한 보안 사고들(PHP 결함, 리트엘엠 사고)이 관심을 더 키웠다는데, 정작 직원은 25명 안팎밖에 없대. 실적보다 기대감이 훨씬 앞서있다는 뜻이라, '이 가치가 진짜인지'는 좀 더 지켜봐야 해.\n\n마지막은 일본이야. 닛케이아시아에 따르면 일본 상장기업들이 4~9월 반기 기준으로 역대 최고 순이익을 기록했어. 키옥시아나 어드반테스트처럼 반도체·장비 회사들이 데이터센터 투자 붐을 타고 실적을 이끌었고, 거기에 엔화 약세까지 겹쳤어. 교세라 한 곳만 따져도 엔화가 약해진 효과만으로 세전이익이 120억엔(약 1100억원) 늘었다고 추산했대. 그런데 이 실적이 'AI 수요'와 '약한 엔화'라는 두 외부 변수에 크게 기대고 있다는 게 변수야 — 엔화가 다시 강해지는 순간 이 좋은 실적의 상당 부분이 사라질 수도 있거든.\n\n오늘 하루를 정리하면, 우크라이나의 공습부터 미국의 금리 딜레마, 한국의 '생산은 줄고 주가는 오른' 엇박자, 3개월 만에 유니콘이 된 AI 보안 스타트업, 엔저에 웃는 일본 기업들까지 — 공통적으로 '겉으로 보이는 숫자'와 '그 숫자를 만든 진짜 이유'가 서로 다른 얘기를 하고 있던 하루였어. 전쟁은 협상 중인데 공습은 세지고, 물가는 경기과열이 아니라 전쟁 탓에 오르고, 반도체 생산은 줄었는데 주가는 뛰고, 직원 25명짜리 회사가 10억달러를 받고, 좋은 실적이 사실은 환율 덕이야. 오늘의 따라잡기에서 다룬 엔비디아 황젠쉰도 이제 12월1일부터 사흘 연속 의회 청문회를 앞두고 있는데, 이것도 결국 '공식 직함(CEO 복귀)'과 '실제 거버넌스 리스크'가 따로 움직이고 있다는 같은 패턴의 연장선이야."
+};
+const $ = (s,el=document)=>el.querySelector(s);
+const esc = s => (s==null?"":String(s));
+const nowKST = new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit'});
+if(BRIEFING.indices && BRIEFING.indices.length){ $("#indices").innerHTML = BRIEFING.indices.map(x=>{ const n=parseFloat(String(x.changePct).replace(/[^0-9.\-]/g,"")); const dir = n>0?"up":(n<0?"down":"flat"); const arrow = dir==="up"?"▲":(dir==="down"?"▼":"—"); return `<div class="idxcard"><div class="iname2">${esc(x.name)}</div><div class="ival">${esc(x.value)}</div><div class="ichg ${dir}">${arrow} ${esc(x.changePct)}%</div><div class="inote">${esc(x.note||"")}</div></div>`; }).join(""); } else { $("#indices").style.display="none"; }
+$("#meta").innerHTML = `<b><a href="archive.html" style="text-decoration:underline;text-decoration-color:var(--accent-soft)" title="지난 브리핑 모아보기">${esc(BRIEFING.dateLabel)}</a></b><span>·</span><span>${esc(BRIEFING.city||'Seoul')} · ${nowKST} KST 열람</span>`;
+$("#mood").textContent = BRIEFING.mood || "";
+$("#heads").innerHTML = BRIEFING.headliners.map(h=>`<li>${esc(h)}</li>`).join("");
+const cu = BRIEFING.catchup;
+if(cu){ $("#catchup").innerHTML = `<span class="ck">🕰️ 오늘의 따라잡기 — 처음부터 이해하기</span><h3>${esc(cu.topic)}</h3><p class="intro">${esc(cu.intro)}</p><ul class="tl">${(cu.timeline||[]).map(t=>`<li><span class="d">${esc(t.d)}</span>${esc(t.e)}</li>`).join("")}</ul><div class="why">${cu.why||""}</div>`; } else { $("#catchup").style.display="none"; }
+if(BRIEFING.story){ const storyParas = BRIEFING.story.split(/\n+/).map(p=>p.trim()).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join(""); $("#story").innerHTML = `<span class="sk">📖 오늘의 이야기</span>${storyParas}`; } else { $("#story").style.display="none"; }
+const navItems = [...BRIEFING.sections.map(s=>({id:s.id,no:s.no,title:s.title})), ...(BRIEFING.industry ? [{id:"industry",no:"🏭",title:"산업"}] : []), ...(BRIEFING.bcg && BRIEFING.bcg.length ? [{id:"bcg",no:"📘",title:"BCG"}] : []), ...(BRIEFING.hkmarket ? [{id:"hkmarket",no:"📺",title:"한경마켓"}] : [])];
+$("#nav").innerHTML = navItems.map(n=> `<a href="#${n.id}" data-id="${n.id}"><span class="n">${esc(n.no)}</span>${esc(n.title)}</a>`).join("");
+function srcHtml(s){ if(!s) return ""; const link = s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">원문(${esc(s.date)})↗</a>` : (s.date?` · ${esc(s.date)}`:""); return `<span class="item__src">${esc(s.name)}${link}</span>`; }
+function fieldRow(lab,val,cls){return val?`<div class="field ${cls||""}"><span class="lab">${lab}</span><span class="val">${val}</span></div>`:""}
+function termsRow(terms){ if(!terms||!terms.length) return ""; return `<div class="terms"><div class="th">📖 용어 풀이</div>${terms.map(t=>`<div class="t"><b>${esc(t.t)}</b> — ${esc(t.d)}</div>`).join("")}</div>`; }
+function vocabRow(v){ if(!v) return ""; return `<div class="jword"><span class="jw-badge">🇯🇵 오늘의 비즈니스 일본어</span><span class="jw-text"><b>${esc(v.w)}</b> <span class="jw-r">(${esc(v.r)})</span> — ${esc(v.m)}</span></div>`; }
+function itemCard(it){ return `<article class="item open"><button class="item__head" aria-expanded="true" type="button"><span class="tag">${esc(it.tag)}</span><span><span class="item__title">${esc(it.title)}</span><br>${srcHtml(it.source)}</span><span class="chev">▾</span></button><div class="item__wrap"><div class="item__body"><div class="item__inner">${fieldRow("무슨 일",it.f1)}${fieldRow("그동안의 이야기",it.f2,"story")}${fieldRow("So What",it.f3)}${termsRow(it.terms)}${vocabRow(it.vocab)}</div></div></div></article>`; }
+let html = BRIEFING.sections.map(s=>`<section class="block" id="${s.id}"><div class="shead"><span class="no">${esc(s.no)}</span><h2>${esc(s.title)}</h2><span class="slug">${esc(s.slug)}</span></div>${s.items.map(itemCard).join("")}</section>`).join("");
+if(BRIEFING.industry){ const ind=BRIEFING.industry; const indRows=[["밸류체인",ind.valueChain],["비즈니스모델",ind.bm],["경쟁력 요소",ind.ksf],["최대 이슈",ind.issue]].map(([lab,val])=>fieldRow(lab,esc(val))).join(""); html += `<section class="block" id="industry"><div class="shead"><span class="no">🏭</span><h2>오늘의 산업 소개</h2><span class="slug">Industry</span></div><div class="industrycard"><span class="ik">🏭 오늘의 산업 소개</span><div class="iname">${esc(ind.name||"")}</div><div class="ifields">${indRows}</div></div></section>`; }
+if(BRIEFING.bcg && BRIEFING.bcg.length){ const bcgItems=BRIEFING.bcg.map(b=>`<div class="bcgitem"><div class="btitle">${esc(b.titleKo)}</div><div class="borig">${esc(b.title)}</div><p class="bsum">${esc(b.summary)}</p><div class="bsw"><b>So What</b> — ${esc(b.soWhat)}</div><a class="blink" href="${esc(b.url)}" target="_blank" rel="noopener">원문 보기 ↗</a></div>`).join(""); html += `<section class="block" id="bcg"><div class="shead"><span class="no">📘</span><h2>BCG 인사이트</h2><span class="slug">BCG Publications</span></div>${bcgItems}</section>`; }
+if(BRIEFING.hkmarket){ const hk=BRIEFING.hkmarket; const hkTopics=(hk.topics||[]).map(t=>`<div class="hktopic"><div class="httl">${esc(t.topic)}</div><div class="hdet">${esc(t.detail)}</div></div>`).join(""); html += `<section class="block" id="hkmarket"><div class="shead"><span class="no">📺</span><h2>한경코리아마켓</h2><span class="slug">YouTube Morning Brief</span></div><div class="hkmeta">${esc(hk.broadcastLabel||"")} · <a href="${esc(hk.videoUrl||"")}" target="_blank" rel="noopener">${esc(hk.videoTitle||"원본 방송 보기")} ↗</a></div>${hkTopics}</section>`; }
+$("#main").innerHTML = html;
+$("#main").insertAdjacentHTML("beforeend",`<footer>소스 정책: BBC · ABC · 조선비즈(산업) · TechCrunch · ZDNet · Gizmodo · 일본 주요 경제매체 · BCG · 한경코리아마켓(유튜브) — 작성 시점 검색·교차 확인 기준.<br>전황·시세는 빠르게 변하므로 중요한 판단 전 원문 확인 권장.<br>💡 매일 아침 9:30 KST에 이 페이지가 자동으로 새 브리핑으로 갱신됩니다. · 📚 <a href="archive.html">지난 브리핑 모아보기</a></footer>`);
+document.querySelectorAll(".item__head").forEach(h=>{ h.addEventListener("click",()=>{ const it=h.closest(".item"); const open=it.classList.toggle("open"); h.setAttribute("aria-expanded",open?"true":"false"); }); });
+const allBtn=$("#toggleAll"), allLab=$("#toggleAllLabel");
+allBtn.addEventListener("click",()=>{ const items=[...document.querySelectorAll(".item")]; const anyClosed=items.some(i=>!i.classList.contains("open")); items.forEach(i=>{i.classList.toggle("open",anyClosed); i.querySelector(".item__head").setAttribute("aria-expanded",anyClosed?"true":"false");}); allLab.textContent=anyClosed?"접기":"펼치기"; });
+const root=document.documentElement;
+$("#theme").addEventListener("click",()=>{root.setAttribute("data-theme", root.getAttribute("data-theme")==="dark"?"light":"dark");});
+$("#print").addEventListener("click",()=>window.print());
+const links=[...document.querySelectorAll(".navlinks a")];
+const spy=new IntersectionObserver(ents=>{ ents.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle("active",l.dataset.id===e.target.id));}}); },{rootMargin:"-45% 0px -50% 0px"});
+document.querySelectorAll("section.block").forEach(s=>spy.observe(s));
+</script>
+</body>
+</html>
