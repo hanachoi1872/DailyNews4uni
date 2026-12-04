@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<!--
+  Daily Compass — BRIEFING 데이터 사용법
+  이 파일을 수정할 때는 스타일 정의와 렌더링 스크립트 로직은 건드리지 말고,
+  본문에 있는 실제 BRIEFING 데이터 객체의 값만 매일 새로 채워 넣으세요.
+
+  필수 필드: dateLabel, city, mood, headliners[3], catchup, sections[5], story, industry, bcg
+  탭은 정확히 7개: 세계 / 글로벌 경제·시장 / 한국 경제·시장 / 테크·AI / 일본 경제·시장 / 산업 소개 / BCG 인사이트
+  (생각거리·일정 섹션은 폐지됨 — think/calendar 필드는 더 이상 사용하지 않습니다)
+
+  ▸ indices (선택, array) — 페이지 맨 위 주가지수 바. 없으면 자동으로 숨겨집니다.
+    [{ name: "코스피", value: "3,412.5", changePct: "+1.8", note: "최근 1개월 평균 대비 높은 수준" }, ...]
+
+  ▸ story (필수, string) — "오늘의 이야기". 오늘 다룬 모든 기사를 스토리텔링 형식으로 훑어주는 글.
+    헤드라인 바로 아래에 표시됩니다. 문단을 나누려면 줄바꿈(\n)을 사용하세요.
+
+  ▸ sections[5] — 각 section의 items 배열 안 f1(무슨 일)/f2(그동안의 이야기)/f3(So What)는
+    각각 최소 3~4문장 분량으로 작성합니다 (짧은 한두 줄 요약 금지).
+
+  ▸ industry (필수, object) — "오늘의 산업 소개".
+    { name: "산업 이름", valueChain: "밸류체인 한 줄(MECE)", bm: "비즈니스모델 1~2줄", ksf: "경쟁력 요소 1~2줄", issue: "최대 이슈(주요 플레이어 포함) 1~2줄" }
+
+  ▸ bcg (필수, array, 1개) — "BCG 인사이트".
+    [{ titleKo: "한글 제목", title: "원제", url: "https://www.bcg.com/...", summary: "3~4문장 요약", soWhat: "한 문장 시사점" }]
+
+  ▸ hkmarket (선택, object) — "한경코리아마켓". 유튜브 아침 방송 자막을 주제별로 정리한 8번째 탭.
+    없으면 자동으로 숨겨집니다 (예: 자막 추출 실패, 또는 이 필드를 채우지 않는 발행 경로).
+    { videoTitle: "영상 제목", videoUrl: "https://www.youtube.com/watch?v=...", broadcastLabel: "2026.08.14 (금) 8:00 방송",
+      topics: [{ topic: "주제 제목", detail: "2~4문장 요약" }, ...] }
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Compass — 2026.12.04</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#EBF3FA;--card:#FFFFFF;--ink:#211D2B;--ink-soft:#645C74;--line:#DAD5E2;--accent:#1E7FBF;--accent-ink:#0B4A73;--accent-soft:rgba(30,127,191,.12);--warm:#2E6F95;--warm-soft:rgba(46,111,149,.12);--up:#C4453C;--down:#2B62C9;--flat:#7B7787;--display:'Noto Sans KR','Malgun Gothic',sans-serif;--body:'Noto Sans KR','Malgun Gothic',system-ui,-apple-system,sans-serif;--mono:'Noto Sans KR','Malgun Gothic',sans-serif;--maxw:860px;}
+  [data-theme="dark"]{--paper:#131019;--card:#1C1826;--ink:#EDE9F4;--ink-soft:#A79FBA;--line:#322B42;--accent:#7DD3FC;--accent-ink:#7DD3FC;--accent-soft:rgba(125,211,252,.14);--warm:#E39358;--warm-soft:rgba(227,147,88,.13);--up:#F0736A;--down:#6E9BEF;--flat:#8D889B;}
+  *{box-sizing:border-box} html{scroll-behavior:smooth} @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.66;-webkit-font-smoothing:antialiased} a{color:inherit} .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+  .masthead{padding:36px 0 20px;border-bottom:2.5px solid var(--ink)} .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--accent-ink);font-weight:600;display:flex;gap:10px;align-items:center} .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2.6s ease-in-out infinite} @media (prefers-reduced-motion:reduce){.eyebrow .dot{animation:none}} @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .title{font-family:var(--display);font-weight:800;font-size:clamp(34px,7vw,56px);line-height:1.05;letter-spacing:-.01em;margin:12px 0 0} .title .amp{color:var(--accent-ink)}
+  .meta{margin-top:12px;font-family:var(--mono);font-size:12.5px;color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center} .meta b{color:var(--ink);font-weight:600}
+  .mood{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:7px 13px;border:1.5px solid var(--accent);border-radius:999px;background:var(--accent-soft);font-size:13px;font-weight:700}
+  .lead{margin:20px 0 6px;padding:17px 20px 18px;background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 10px 10px 0} .lead .k{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent-ink);font-weight:600}
+  .heads{margin:10px 0 0;padding:0;list-style:none;counter-reset:h;display:grid;gap:9px} .heads li{position:relative;padding-left:32px;font-family:var(--display);font-weight:700;font-size:15.5px;line-height:1.45} .heads li::before{counter-increment:h;content:counter(h);position:absolute;left:0;top:2px;font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--accent-ink);border:1px solid var(--accent-ink);border-radius:5px;width:20px;height:20px;display:grid;place-items:center}
+  .catchup{margin:18px 0 0;background:var(--card);border:1.5px solid var(--warm);border-radius:14px;padding:18px 20px} .catchup .ck{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--warm);font-weight:700} .catchup h3{margin:7px 0 4px;font-family:var(--display);font-size:19px;font-weight:800} .catchup .intro{margin:0 0 12px;font-size:13.5px;color:var(--ink-soft)}
+  .tl{margin:0;padding:0;list-style:none;border-left:2px solid var(--warm);margin-left:6px} .tl li{position:relative;padding:0 0 12px 18px;font-size:13.5px} .tl li::before{content:"";position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--paper);border:2.5px solid var(--warm)} .tl .d{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--warm);display:block}
+  .catchup .why{margin:12px 0 0;padding:11px 13px;background:var(--warm-soft);border-radius:9px;font-size:13.5px} .catchup .why b{color:var(--warm)}
+  nav.bar{position:sticky;top:0;z-index:30;margin-top:20px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--paper) 88%, transparent);backdrop-filter:blur(10px)} .bar__in{max-width:var(--maxw);margin:0 auto;padding:9px 20px;display:flex;align-items:center;gap:8px}
+  .navlinks{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1} .navlinks::-webkit-scrollbar{display:none} .navlinks a{flex:0 0 auto;text-decoration:none;font-size:13px;font-weight:600;color:var(--ink-soft);padding:6px 11px;border-radius:8px;white-space:nowrap} .navlinks a .n{font-family:var(--mono);color:var(--accent-ink);margin-right:5px;font-size:11.5px} .navlinks a:hover{background:var(--accent-soft);color:var(--ink)} .navlinks a.active{background:var(--ink);color:var(--paper)} .navlinks a.active .n{color:var(--paper)}
+  .tools{display:flex;gap:6px} .tools button{font-family:var(--body);font-size:12.5px;font-weight:600;color:var(--ink-soft);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 9px;cursor:pointer} .tools button:hover{color:var(--ink);border-color:var(--accent)} .tools button:focus-visible,.navlinks a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .block{padding:26px 0 4px} .shead{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:8px} .shead .no{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent-ink)} .shead h2{font-family:var(--display);font-weight:800;font-size:21px;margin:0} .shead .slug{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ink-soft)}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden} .item__head{width:100%;display:flex;align-items:flex-start;gap:10px;padding:13px 15px;background:none;border:0;cursor:pointer;text-align:left;font-family:var(--body);color:var(--ink)} .tag{flex:0 0 auto;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.04em;padding:3px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent-ink);margin-top:2px} .item__title{font-weight:700;font-size:15px;line-height:1.45} .item__src{font-family:var(--mono);font-size:11px;color:var(--ink-soft)} .item__src a{color:var(--accent-ink)} .chev{margin-left:auto;flex:0 0 auto;color:var(--ink-soft);transition:transform .2s} .item.open .chev{transform:rotate(180deg)}
+  .item__wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s ease} .item.open .item__wrap{grid-template-rows:1fr} .item__body{overflow:hidden} .item__inner{padding:2px 15px 15px;display:grid;gap:9px}
+  .field{display:grid;grid-template-columns:92px 1fr;gap:10px;font-size:13.5px} .field .lab{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.04em;color:var(--accent-ink);padding-top:3px} .field.story .lab{color:var(--warm)} .field.story .val{background:var(--warm-soft);border-radius:8px;padding:9px 11px} .field .val b{color:var(--accent-ink)} @media (max-width:520px){.field{grid-template-columns:1fr}.field .lab{padding-top:0}}
+  .terms{margin-top:2px;padding:10px 12px;border:1px dashed var(--line);border-radius:9px;background:color-mix(in srgb,var(--paper) 55%, transparent)} .terms .th{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.06em;color:var(--ink-soft);margin-bottom:5px} .terms .t{font-size:12.8px;color:var(--ink-soft);line-height:1.6;margin:2px 0} .terms .t b{color:var(--ink);font-weight:700}
+  .jword{margin-top:2px;padding:10px 12px;border-radius:9px;background:var(--accent-soft);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap} .jword .jw-badge{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--accent-ink);white-space:nowrap} .jword .jw-text{font-size:13px;color:var(--ink);line-height:1.6} .jword .jw-text b{font-family:var(--display);font-size:15px} .jword .jw-r{color:var(--ink-soft);font-size:12px}
+  footer{margin:34px 0 46px;padding-top:14px;border-top:2.5px solid var(--ink);font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);line-height:1.8} footer a{color:var(--accent-ink)} @media print{nav.bar{display:none} .item__wrap{grid-template-rows:1fr!important}}
+  .dailystory{margin:18px 0 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px} .dailystory .sk{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-ink);font-weight:700} .dailystory p{margin:12px 0 0;font-size:15.5px;line-height:1.9;color:var(--ink)} .dailystory p:first-of-type{margin-top:10px}
+  .industrycard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px} .industrycard .ik{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-ink);font-weight:700} .industrycard .iname{margin:8px 0 0;font-family:var(--display);font-size:19px;font-weight:800} .industrycard .ifields{margin-top:12px;display:grid;gap:9px}
+  .idxbar{max-width:var(--maxw);margin:0 auto;padding:12px 20px 0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none} .idxbar::-webkit-scrollbar{display:none}
+  .idxcard{flex:0 0 auto;min-width:128px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+  .idxcard .iname2{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);font-weight:600}
+  .idxcard .ival{font-family:var(--display);font-weight:800;font-size:16px;margin-top:2px}
+  .idxcard .ichg{font-family:var(--mono);font-size:12px;font-weight:700;margin-top:2px}
+  .idxcard .ichg.up{color:var(--up)} .idxcard .ichg.down{color:var(--down)} .idxcard .ichg.flat{color:var(--flat)}
+  .idxcard .inote{font-size:11px;color:var(--ink-soft);margin-top:4px;line-height:1.4;max-width:160px}
+  .bcgitem{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 17px;margin-bottom:10px} .bcgitem .btitle{font-family:var(--display);font-weight:700;font-size:15.5px} .bcgitem .borig{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);margin-top:3px;font-style:italic} .bcgitem .bsum{margin:9px 0 0;font-size:13.5px;line-height:1.7;color:var(--ink)} .bcgitem .bsw{margin-top:9px;padding:9px 11px;background:var(--accent-soft);border-radius:8px;font-size:12.8px} .bcgitem .bsw b{color:var(--accent-ink)} .bcgitem .blink{margin-top:9px;display:inline-block;font-family:var(--mono);font-size:11.5px;color:var(--accent-ink);text-decoration:none}
+  .hkmeta{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-bottom:10px;font-size:13px;color:var(--ink-soft)} .hkmeta a{color:var(--accent-ink);font-weight:600}
+  .hktopic{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-bottom:9px} .hktopic .httl{font-family:var(--display);font-weight:700;font-size:14.5px} .hktopic .hdet{margin-top:6px;font-size:13.3px;line-height:1.7;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="idxbar" id="indices"></div>
+<div class="wrap"><header class="masthead"><div class="eyebrow"><span class="dot"></span>WORLD · ECONOMY · TECH — 매일 아침 5분</div><h1 class="title">Daily <span class="amp">Compass</span></h1><div class="meta" id="meta"></div><div class="mood" id="mood"></div><div class="lead"><span class="k">오늘의 3분 — 이것만 읽어도 OK</span><ol class="heads" id="heads"></ol></div><div class="dailystory" id="story"></div><div class="catchup" id="catchup"></div></header></div>
+<nav class="bar"><div class="bar__in"><div class="navlinks" id="nav"></div><div class="tools"><button id="toggleAll" type="button">전체 <span id="toggleAllLabel">접기</span></button><button id="theme" type="button" aria-label="테마 전환">◐</button><button id="print" type="button" aria-label="인쇄">⏏</button></div></div></nav>
+<main class="wrap" id="main"></main>
+<script>
+const BRIEFING = {
+  "indices": [
+    {
+      "name": "코스피",
+      "value": "5,518.27",
+      "changePct": "+3.17",
+      "note": "12/3(목) 종가 — 6거래일 연속 상승, 종가 기준 5500선 회복은 21거래일 만"
+    },
+    {
+      "name": "코스닥",
+      "value": "756.13",
+      "changePct": "+3.27",
+      "note": "12/3(목) 종가 — 코스피와 함께 6거래일 연속 상승, 외국인·기관 동반 순매수"
+    },
+    {
+      "name": "나스닥",
+      "value": "24,773.02",
+      "changePct": "+0.34",
+      "note": "12/3(수) 종가 — 황젠쉰 상원 청문회 속에서도 소폭 상승 마감"
+    },
+    {
+      "name": "다우존스",
+      "value": "51,156.87",
+      "changePct": "-0.20",
+      "note": "12/3(수) 종가 — 7거래일 연속 상승 행진 마감"
+    },
+    {
+      "name": "닛케이225",
+      "value": "61,609.90",
+      "changePct": "+1.61",
+      "note": "12/3(목) 종가 — 반도체·AI 관련주 강세로 6거래일 연속 상승, 3주 만에 61,000선 회복"
+    }
+  ],
+  "dateLabel": "2026년 12월 4일 (금)",
+  "city": "Seoul",
+  "mood": "오늘은 '숨겨왔던 걸 결국 인정할 수밖에 없는' 하루예요. 엔비디아 황젠쉰은 선서한 상원 청문회에서 더는 버티지 못하고 칩 밀반입을 처음 공개 인정했고, 일본 정부는 액면분할이 의도치 않게 열어준 '주주제안 진입장벽 낮추기'라는 부작용을 되돌리려 하고 있어요. 에스토니아는 방화 시도 두 건만으로 러시아와의 국경 5곳을 통째로 막아버리는 강수를 뒀고, 삼성과 SK하이닉스는 같은 HBM 경쟁에서 정반대인 '통합'과 '특화'라는 해법을 들고 나왔어요. 코스피는 반도체·방산에 쏠린 매수로 6거래일 연속 올라 5500선을 21거래일 만에 되찾았어요.",
+  "headliners": [
+    "에스토니아가 러시아와 맞댄 국경 검문소 5곳을 최소 6개월간 폐쇄했고, 외교장관은 ABC뉴스에 미국과 나토가 푸틴을 더 강하게 압박해야 한다고 촉구했어요.",
+    "엔비디아 CEO 황젠쉰이 12월3일(목) 상원 청문회에서 선서하고 \"우리 칩이 들어간 컴퓨터가 중국에 밀반입되고 있다고 생각한다\"고 처음 공개 인정했고, 같은 날 엔비디아가 법무부로부터 소환장을 받은 사실도 알려졌어요.",
+    "코스피가 12월3일 전 거래일보다 3.17%(169.41포인트) 오른 5518.27에 마감해 6거래일 연속 상승했고, 종가 기준 5500선 회복은 21거래일 만이에요."
+  ],
+  "catchup": {
+    "topic": "엔비디아 황젠쉰, 상원서 선서 증언…\"칩, 중국에 밀반입되고 있다\" 첫 공개 인정",
+    "intro": "지난 10월말 미국 당국의 대중국 스파이 수사로 시작된 엔비디아 CEO 황젠쉰의 스캔들이 어제(12월3일) 상원 공개청문회로 한 단계 더 나아갔어요. 하원 비공개 인터뷰에서 \"기억나지 않는다\"는 답변으로 비판받았던 그는, 이번엔 선서를 하고 상원 은행위원회 공개 석상에 단독 증인으로 나섰어요. 그 자리에서 처음으로 자신의 칩이 중국에 밀반입되고 있다는 사실을 공개적으로 인정했는데, 지금까지 어떤 일이 있었는지 정리해볼게요.",
+    "timeline": [
+      {
+        "d": "2026.10.29",
+        "e": "미국 당국이 엔비디아 CEO 황젠쉰을 겨냥한 중국 스파이 공작을 수사해왔다는 사실이 보도됐어요. 메가스피드 임원 앨리스 황이 베이징에 정보를 흘린 스파이로 의심받았고, 황젠쉰과의 개인적 친분이 도마에 올랐어요."
+      },
+      {
+        "d": "2026.11.12~13",
+        "e": "민주당 의원들이 엔비디아에 황젠쉰과 트럼프 행정부 간의 '스킴'을 추궁하는 서한을 보내며 조사에 착수했고, 황젠쉰은 의회 증언에 동의했어요. 같은 주 수출이 금지된 엔비디아 칩이 중국의 최신 AI 모델에 쓰인 사실도 드러났어요."
+      },
+      {
+        "d": "2026.11.13",
+        "e": "황젠쉰이 CEO직에서 사퇴했다는 소식에 엔비디아 주가가 며칠 사이 28% 급락했고, 브로드컴·인텔·AMD 등 경쟁사 주가는 반사이익을 봤어요."
+      },
+      {
+        "d": "2026.11.17~18",
+        "e": "황젠쉰이 하원 3개 위원회와 상원 은행위원회의 증언 요청을 모두 받아들이면서, 12월1일 하원 비공개 인터뷰, 12월2일 엔비디아 법률고문 팀 테터의 하원 증언, 12월3일 상원 공개청문회로 이어지는 사흘짜리 '청문회 주간' 일정이 처음으로 구체화됐어요."
+      },
+      {
+        "d": "2026.11.23",
+        "e": "엔비디아 이사회가 '미국 정부 고위층의 의견'을 받았다며 전격적으로 황젠쉰을 CEO로 복귀시켰어요. 트럼프 대통령이 이를 공개 지지했고, 상원의원들 사이에서는 '무모하다'(코닌 의원)는 비판과 '이사회가 여전히 의회에 답할 게 많다'(워런 의원)는 반응이 동시에 나왔어요."
+      },
+      {
+        "d": "2026.11.30",
+        "e": "민주당 하원의원 짐 하임스가 하원정보위원회 지도부(위원장 릭 크로퍼드 등)가 황젠쉰 비공개 인터뷰에 참석하지 않기로 했다는 사실을 공개하며 반발했어요. 참석자는 하원 외교위원장 브라이언 매스트(공화)·간사 그레고리 믹스(민주), 중국특별위원회 위원장 존 물레나어(공화)·간사 로 카나(민주) 네 명으로 좁혀졌어요."
+      },
+      {
+        "d": "2026.12.01",
+        "e": "황젠쉰의 하원 비공개 인터뷰가 11시간 넘게 열렸고, 그는 처음으로 공개 석상에서 앨리스 황과의 관계를 인정하며 '심각한 실수'였다고 사과했어요. 이 인터뷰는 선서 없는 비공개 '녹취 인터뷰' 형식으로, 하원정보위원회 지도부 없이 하원 외교위·중국특별위 소속 의원 4명만 참석한 채 진행됐어요."
+      },
+      {
+        "d": "2026.12.02",
+        "e": "하원의원들이 비공개 인터뷰 내용을 공개 비판하며 '의도적 외면(willful blindness)'이라고 평가했어요. 매스트 위원장은 '가장 많이 들은 답은 '기억나지 않는다'거나 '모른다'였다'고 말했고, 믹스 의원은 추가 청문회가 필요하다고 밝혔어요. 같은 날 블룸버그는 황젠쉰이 엔비디아 AI 반도체 일부가 중국으로 우회 유출된 사실을 사실상 인정했고, 앨리스 황과 함께 있을 때 자신의 휴대전화와 노트북을 무방비로 두고 점검하지 않았다고 시인했다고 보도했어요. 이 소식에 뉴욕증시에서 엔비디아 주가가 3% 하락했어요."
+      },
+      {
+        "d": "2026.12.03",
+        "e": "황젠쉰이 상원 은행위원회 공개청문회에 선서하고 단독 증인으로 출석했어요. 그는 처음으로 공개 석상에서 \"유감스럽지만, 우리 칩이 들어간 컴퓨터가 밀반입되고 있다고 생각한다\"고 인정했고, 그 책임을 '복잡하고 방대한' 공급망으로 돌렸어요. 워런 상원의원은 그에게 \"당신은 대중에게 거짓말을 했고, 투자자들에게도 거짓말을 했다\"고 몰아세웠어요. 그는 수사당국의 조사를 받은 적이 있느냐는 질문에는 \"기억나는 바 없다\"고 답했고, 같은 날 엔비디아가 반도체 밀반입 의혹과 관련해 법무부로부터 소환장을 받은 사실도 함께 알려졌어요."
+      }
+    ],
+    "why": "<b>컨설턴트 관점</b> 어제 상원 청문회에서 황젠쉰이 '칩이 밀반입되고 있다'고 처음 공개적으로 인정한 건, 하원 비공개 인터뷰에서 보인 모호한 태도와 달리 선서한 공개 석상에서는 더 이상 버틸 수 없었다는 뜻이에요. 그런데 같은 날 법무부가 엔비디아에 소환장을 보낸 사실이 함께 드러나면서, 이 사안은 이제 의회 청문회라는 '정치적 책임'의 영역에서 법무부 수사라는 '법적 책임'의 영역으로 넘어가고 있어요. 컨설팅 관점에서는 핵심 경영진 리스크를 평가할 때, 의회 증언에서 '인정한 사실'이 수사기관의 '기소 여부'로 이어질 가능성까지 함께 추적해야 리스크의 진짜 크기를 가늠할 수 있어요."
+  },
+  "sections": [
+    {
+      "id": "world",
+      "no": "01",
+      "title": "세계",
+      "slug": "World",
+      "items": [
+        {
+          "tag": "에스토니아러시아국경폐쇄나토사보타주대응압박촉구",
+          "title": "에스토니아, 러시아와 국경 5곳 전면 폐쇄…\"미국·나토, 푸틴 더 압박해야\"",
+          "source": {
+            "name": "ABC News",
+            "url": "https://abcnews.com/International/us-nato-push-putin-estonian-foreign-minister-tells/story?id=138514057",
+            "date": "2026.12.01"
+          },
+          "f1": "ABC뉴스는 에스토니아가 러시아와 맞댄 육상 국경 검문소 5곳을 최소 6개월간 폐쇄했다고 보도했어요. 매체는 이번 조치가 에스토니아 대내보안국(KAPO)이 8월 탈린에서 발생한 방화 사건과 11월 또 다른 국방업체 공격 시도를 러시아 정보기관의 소행으로 지목한 데 따른 것이라고 전했어요. 매체는 국경 폐쇄가 러시아어권 접경 도시 나르바를 포함해 210마일(약 340km)에 이르는 양국 국경 전역의 다섯 개 통행로에 적용된다고 전했어요. 매체는 에스토니아 외교장관이 ABC뉴스와의 인터뷰에서 미국과 나토가 푸틴을 더 강하게 압박해야 한다고 촉구했다고 전했어요.",
+          "f2": "매체는 이번 조치가 나토 외교장관들이 브뤼셀에 모여 러시아의 유럽 전역에 걸친 '사보타주·하이브리드 공격' 전략에 대한 대응을 논의한 때에 맞춰 발표됐다고 전했어요. 매체는 에스토니아 총리 크리스텐 미할이 러시아와 국경을 계속 열어두는 나라들은 추가적인 안보 위험에 노출될 수 있다고 경고했다고 전했어요. 매체는 에스토니아가 이미 라트비아 국적자 8명이 체포된 사건을 계기로 국경 폐쇄를 검토해왔다고 전했어요. 매체는 외교장관이 국경이 러시아가 우크라이나 전쟁과 유럽·나토·에스토니아에 대한 행동을 멈출 때까지 닫혀 있을 것이라고 말했다고 전했어요.",
+          "f3": "이 사례가 보여주는 건, 나토 동맹국들이 우크라이나 전쟁의 직접 당사자가 아니면서도 '하이브리드 공격'이라는 애매한 위협 앞에서 국경 봉쇄라는 꽤 강한 카드를 실제로 꺼내 들고 있다는 점이에요. 방화 시도 두 건을 근거로 국경 5곳을 통째로 막았다는 건, 에스토니아가 작은 도발에도 빠르게 최고 수준으로 대응하겠다는 신호를 러시아에 보내는 전략으로 읽을 수 있어요. 동시에 다른 나토 회원국에게 '국경을 열어두면 너희도 위험하다'고 경고했다는 점은, 이 사안을 에스토니아 혼자만의 문제가 아니라 나토 전체의 공동 대응 과제로 확장시키려는 시도이기도 해요. 컨설팅 관점에서는 이런 지정학적 리스크를 평가할 때, 사건 자체의 크기보다 대응하는 국가가 '최소 6개월'처럼 구체적인 기간과 조건을 먼저 제시했는지를 봐야 리스크가 장기화될지 단기에 그칠지를 가늠할 수 있어요."
+        }
+      ]
+    },
+    {
+      "id": "econ",
+      "no": "02",
+      "title": "글로벌 경제·시장",
+      "slug": "Economy",
+      "items": [
+        {
+          "tag": "11월고용보고서Fed12월금리인상91%물가PCE3.8%",
+          "title": "식는 고용, 뜨거운 물가…11월 고용보고서가 Fed 금리 인상 저울질",
+          "source": {
+            "name": "ABC News",
+            "url": "https://abcnews.com/Business/jobs-report-provide-snapshot-hiring-fed-weighs-interest/story?id=138596982",
+            "date": "2026.12.03"
+          },
+          "f1": "ABC뉴스는 12월3일(목) 금요일(12월4일) 발표될 11월 고용보고서가 이달 9일로 예정된 연방준비제도(Fed)의 금리 결정에 중요한 변수가 될 거라고 보도했어요. 매체는 이코노미스트들이 11월 비농업부문 신규고용을 8만6000명 증가로 예상한다고 전했어요. 매체는 이 수치가 전월(10월) 증가분인 16만5000명보다 뚜렷하게 둔화된 것이라고 전했어요. 매체는 실업률이 10월과 같은 4.1%를 유지할 것으로 예상된다고 전했어요.",
+          "f2": "매체는 올해 들어 노동시장이 꾸준히 견조한 모습을 보였지만, 동시에 이란전쟁 여파로 촉발된 물가 급등도 함께 겪고 있다고 전했어요. 매체는 Fed가 선호하는 물가지표인 PCE가 10월에 연율 3.8%까지 올라, Fed의 목표치(2%)를 거의 2%포인트 웃돌고 있다고 전했어요. 매체는 시카고상품거래소(CME) 페드워치 도구 기준으로 시장이 12월 기준금리 0.25%포인트 인상 가능성을 91.5%로 반영하고 있다고 전했어요. 매체는 Fed가 9월에 한 차례 금리를 올린 뒤 10월엔 동결했다고 전했어요.",
+          "f3": "이 사례가 보여주는 건, 미국 Fed가 올해 들어 처음으로 '금리 인하'가 아니라 '금리 인상'을 저울질해야 하는 역설적인 상황에 놓여 있다는 점이에요. 고용 증가세가 16만5000명에서 8만6000명으로 거의 반토막 났는데도 물가가 목표치를 거의 2배 웃돈다는 건, 전형적인 '경기는 식는데 물가는 안 식는' 어려운 조합이라는 뜻이에요. 시장이 금리 인상 가능성을 91.5%까지 반영했다는 사실 자체가, 투자자들도 이미 Fed가 성장보다 물가를 잡는 쪽을 택할 거라고 보고 있다는 신호예요. 컨설팅 관점에서는 이런 '고용 둔화 + 물가 상승'이 동시에 나타나는 시기엔, 기업의 투자·채용 계획을 짤 때 금리가 오를 경우와 내릴 경우 두 시나리오를 모두 준비해둬야 리스크를 줄일 수 있어요."
+        }
+      ]
+    },
+    {
+      "id": "korea",
+      "no": "03",
+      "title": "한국 경제·시장",
+      "slug": "Korea",
+      "items": [
+        {
+          "tag": "조선업수주호황인력난10년간44%감소1만명부족",
+          "title": "일감 3년치 쌓였는데 사람이 없다…한국 조선업 \"1만~1만3000명 부족\"",
+          "source": {
+            "name": "글로벌이코노믹",
+            "url": "https://www.g-enews.com/article/Global-Biz/2026/12/202612040836085893fbbec65dfb_1",
+            "date": "2026.12.04"
+          },
+          "f1": "글로벌이코노믹은 12월4일(목) 싱가포르 일간지 스트레이츠타임스를 인용해, 한국 조선업계가 올해 9월 말 기준 3817만CGT(표준화선박톤수)의 수주잔량을 쌓아 최소 3년치 일감을 확보했다고 보도했어요. 매체는 그런데도 현장에서는 1만~1만3000명의 인력이 부족하다는 경고가 나온다고 전했어요. 매체는 스트레이츠타임스가 한국 조선업 종사자 수가 지난 10년간 44% 줄었다고 보도했다고 전했어요. 매체는 이 인력난이 수주 호황 속에서 더욱 두드러지고 있다고 전했어요.",
+          "f2": "매체는 미국과의 1500억달러(약 198조1500억원) 규모 조선 협력 확대가 추가적인 인력 수요를 만들고 있다고 전했어요. 매체는 원청과 하청업체 간 임금 격차가 현장 인력 수급에 부담을 더하고 있다고 전했어요. 매체는 별도로 대신증권이 HD현대중공업의 올해 신규수주 목표 달성률이 97.4%에 달했고, 상선·엔진기계 부문은 각각 129.7%, 166.3%로 이미 연간 목표를 넘어섰다고 분석했다고 전했어요. 매체는 다만 해양 부문 수주 달성률은 5.3%에 그쳐, 상선 쪽 호황과 대조된다고 전했어요.",
+          "f3": "이 사례가 보여주는 건, 한국 조선업이 '일감이 없어서'가 아니라 '그 일감을 처리할 사람이 없어서' 성장에 발목이 잡힐 수 있다는 점이에요. 수주잔량이 3년치나 쌓였는데 종사자는 10년 새 44%나 줄었다는 건, 호황의 크기와 그 호황을 감당할 능력 사이에 큰 간극이 벌어져 있다는 뜻이에요. 특히 미국과의 1500억달러 규모 협력처럼 새로운 일감이 더 늘어나는 상황에서 원청·하청 간 임금 격차까지 겹치면, 인력 부족이 단기에 해소되기 어려운 구조적 문제로 굳어질 수 있어요. 컨설팅 관점에서는 수주 실적이나 수주잔량 같은 '물량' 지표만으로 업종의 성장성을 판단하지 말고, 그 물량을 실제로 소화할 인력·생산 능력이 뒷받침되는지를 함께 봐야 진짜 성장 가능성을 가늠할 수 있어요."
+        },
+        {
+          "tag": "삼성SK하이닉스HBM조직개편통합vs특화전략",
+          "title": "삼성은 '개발 직할', SK는 '고객 밀착'…HBM 주도권 다툼, 조직개편으로 번지다",
+          "source": {
+            "name": "비즈한국",
+            "url": "https://bizhankook.com/articles/samsung-sk-hbm-organizational-strategy.html",
+            "date": "2026.12.03"
+          },
+          "f1": "비즈한국은 12월3일(수) 삼성전자와 SK하이닉스가 차세대 고대역폭메모리(HBM) 주도권을 잡기 위해 서로 다른 방향으로 조직을 개편했다고 보도했어요. 매체는 삼성전자가 메모리사업부 내 '메모리개발담당' 직책을 없애고, 사업부장이 개발실을 직접 이끄는 체제로 바꿨다고 전했어요. 매체는 HBM 개발을 주도해온 황상준 메모리사업부장(사장)이 D램개발실장까지 겸직하게 됐다고 전했어요. 매체는 지난 7월 신설했던 HBM 전담 개발팀도 이번 개편에서 D램개발실 산하 설계팀으로 재편돼, 흩어진 개발 조직을 하나로 합치는 '통합' 전략으로 해석된다고 전했어요.",
+          "f2": "매체는 SK하이닉스가 같은 3일 발표한 2027년 조직개편에서 엔비디아·마이크로소프트·아마존 등 미국 주요 빅테크를 전담하는 고객사별 조직을 미국 현지에 새로 꾸렸다고 전했어요. 매체는 미국·일본·대만에는 판매와 연구개발을 함께 총괄하는 거점 조직도 마련했다고 전했어요. 매체는 이 조직의 역할이 고객의 차세대 AI 시스템 개발 방향과 기술 수요를 미리 파악해, 맞춤형 메모리 기술과 제품을 먼저 제안하는 것이라고 전했어요. 매체는 이번 개편이 지난 10월 SK하이닉스의 미주총괄 신설과 안현 사장 배치에 이은 후속 조치라고 전했어요.",
+          "f3": "이 사례가 보여주는 건, 같은 HBM 1위 경쟁에서도 삼성전자와 SK하이닉스가 완전히 다른 해법을 택했다는 점이에요. 삼성이 개발 조직을 사업부장 한 사람 아래로 합쳐 의사결정 속도를 높이는 '통합'을 택한 반면, SK하이닉스는 거꾸로 빅테크 고객사별로 조직을 쪼개 그들의 요구를 더 빨리 읽는 '특화'를 택했다는 건, 두 회사가 HBM 경쟁에서 서로 다른 약점을 보완하려 한다는 뜻이에요. 삼성은 '속도'를, SK하이닉스는 '고객 밀착'을 각각 승부수로 던진 셈이에요. 컨설팅 관점에서는 같은 산업, 같은 기술(HBM)을 두고도 경쟁사들의 조직개편 방향이 정반대일 때, 그 차이가 각 회사가 스스로 진단한 약점이 무엇인지를 보여주는 단서가 된다는 점을 기억해야 해요."
+        }
+      ]
+    },
+    {
+      "id": "tech",
+      "no": "04",
+      "title": "테크·AI",
+      "slug": "Tech & AI",
+      "items": [
+        {
+          "tag": "오픈AI스페이스X그록빌드차단철회재계약",
+          "title": "오픈AI, '커서' 차단 선언 뒤집고 스페이스X와 재계약",
+          "source": {
+            "name": "TechCrunch",
+            "url": "https://techcrunch.com/2026/12/02/openai-reverses-cursor-cutoff-after-new-deal-with-spacex/",
+            "date": "2026.12.02"
+          },
+          "f1": "테크크런치는 12월2일(수) 오픈AI가 자사 AI모델을 코딩 툴 '그록 빌드(옛 커서)'에서 차단하려던 계획을 철회하고, 스페이스X와 새 계약을 맺었다고 보도했어요. 매체는 오픈AI가 지난 8월 올해 11월12일부로 커서에서 자사 모델 제공을 끊겠다고 밝혔다고 전했어요. 매체는 스페이스X가 커서 운영사 애니스피어를 600억달러 규모의 전액 주식 교환 거래로 인수한 데 따른 조치였다고 전했어요. 매체는 당시 오픈AI가 '일론 머스크 계열사들이 계약을 어긴 경험'을 근거로 들며 스페이스X의 서비스 약관 준수 여부를 문제 삼았다고 전했어요.",
+          "f2": "매체는 11월12일 차단 시한이 다가왔을 때 오픈AI가 시한을 강제하지 않고 유예했다가, 이번에 새 계약을 맺으며 차단 계획 자체를 접었다고 전했어요. 매체는 새 계약으로 오픈AI 모델이 그록 빌드에서 계속 제공되고, 더 많은 개발자·기업에 '아스트라' 모델 접근권한도 넓어진다고 전했어요. 매체는 오픈AI가 이번 계약이 '자사 모델과 그 결과물이 어떻게 쓰이는지에 대한 더 강한 보호장치'를 담고 있다고 설명했다고 전했어요. 매체는 계약의 구체적 금액이나 기간은 공개되지 않았다고 전했어요.",
+          "f3": "이 사례가 보여주는 건, 오픈AI 같은 AI모델 공급사조차 '계약 위반 우려'를 이유로 접근을 끊겠다고 공개 선언한 뒤에도, 결국 시장 점유율이나 생태계 확장 앞에서는 입장을 뒤집을 수 있다는 점이에요. 8월에 강하게 밝힌 차단 계획이 11월 시한에는 유예로, 12월에는 완전 철회로 이어진 과정은, 오픈AI가 처음 내세운 '신뢰 문제'보다 커서(그록 빌드)라는 인기 코딩 툴 생태계를 잃지 않는 게 더 중요했다는 뜻으로 읽을 수 있어요. 동시에 '더 강한 보호장치'를 명분으로 내세웠다는 건, 체면을 지키면서 실질적으로는 관계를 복원한 전형적인 협상 결과라는 신호이기도 해요. 컨설팅 관점에서는 AI모델 공급사와 응용 서비스 간의 관계를 평가할 때, 공급사가 내놓은 '차단' 같은 강경 조치가 실제로는 협상력을 높이기 위한 카드일 수 있다는 점을 감안해, 발표 내용보다 최종 계약 조건을 더 중요하게 봐야 해요."
+        }
+      ]
+    },
+    {
+      "id": "japan",
+      "no": "05",
+      "title": "일본 경제·시장",
+      "slug": "Japan",
+      "items": [
+        {
+          "tag": "일본주주제안기준강화액면분할300단위19배",
+          "title": "일본, 주주제안 기준 손본다…\"300단위\" 너무 쉬워져 최대 19배로",
+          "source": {
+            "name": "Nikkei Asia",
+            "url": "https://asia.nikkei.com/spotlight/esg/japan-eyes-higher-bar-for-shareholder-proposals-as-corporate-burden-grows",
+            "date": "2026.12.04"
+          },
+          "f1": "닛케이아시아는 12월4일(목) 일본 정부가 상장사의 부담을 줄이기 위해 주주제안에 필요한 요건을 더 엄격하게 바꾸는 방안을 검토하고 있다고 보도했어요(기자 와다 다이조). 매체는 이 법 개정이 현실화되면 도쿄증권거래소 프라임 시장 상장사 중간값 기업을 기준으로, 주주제안을 내는 데 필요한 보유 주식 규모가 지금보다 최대 19배까지 커질 수 있다고 전했어요. 매체는 현행법상 주주가 최소 6개월간 의결권의 1% 이상 또는 300단위 이상을 보유하면 주주제안을 낼 수 있다고 전했어요. 매체는 법무성 자문기구가 지난 3월 '1% 기준을 유지하는 안'과 '300단위 기준 자체를 올리는 안' 두 가지를 담은 중간 제안을 내놨다고 전했어요.",
+          "f2": "매체는 '300단위' 기준이 너무 쉽게 충족되는 이유로, 기업들이 액면분할 등을 통해 1단위당 필요한 주식 수를 계속 낮춰온 점을 꼽았다고 전했어요. 매체는 현행 제도에서 1단위가 통상 100주인 점을 고려하면, 300단위는 3만주에 해당한다고 전했어요. 매체는 재계 쪽에서는 이보다 더 강하게 1% 기준 자체를 5%로 올리거나 경영 관련 사항에 대한 주주제안을 제한해야 한다고 요구하고 있지만, 자문기구는 현재 이 방안들은 검토하지 않고 있다고 전했어요. 매체는 별도로 일본 정부와 집권 자유민주당이 임시 주주총회 소집을 요구하려면 최소 5%의 의결권이 필요하도록 기준을 높이는 방안도 추진하고 있다고 전했어요.",
+          "f3": "이 사례가 보여주는 건, 일본 기업들의 액면분할이라는 '주주 친화적' 조치가 의도치 않게 행동주의 주주들의 '진입장벽'을 낮추는 결과를 낳았고, 이제 정부가 그 부작용을 되돌리려 한다는 점이에요. 최대 19배까지 기준이 높아질 수 있다는 건, 지금까지 소액 지분으로도 가능했던 주주제안이 앞으로는 꽤 큰 자금력이 있어야만 가능해진다는 뜻이에요. 재계가 요구하는 5% 기준이나 경영 사항 제한까지는 자문기구가 받아들이지 않았다는 점은, 일본 정부가 기업 부담 완화와 주주 권리 보호 사이에서 균형을 찾으려 하고 있다는 신호예요. 컨설팅 관점에서는 이런 제도 변화가 예고되면, 행동주의 투자 전략을 쓰는 펀드들이 기준이 바뀌기 전에 지분을 서둘러 늘릴 가능성까지 함께 고려해야 실제 시장 영향을 제대로 가늠할 수 있어요.",
+          "vocab": {
+            "w": "単元株制度",
+            "r": "tangen kabu seido",
+            "m": "일본 증시에서 주식을 매매할 때 기준이 되는 최소 단위(보통 100주)를 정해두는 제도를 가리켜요. 오늘 기사에서 일본 기업들이 액면분할 등으로 이 단위당 필요한 주식 수나 금액을 계속 낮춰온 탓에, 주주제안에 필요한 '300단위' 기준을 채우기가 너무 쉬워졌다는 문제의 배경이 되는 제도예요."
+          }
+        }
+      ]
+    }
+  ],
+  "industry": {
+    "name": "조선업",
+    "valueChain": "철강(후판)·엔진·전자장비 등 기자재 조달 → 선박 설계 → 블록 건조·탑재·도크 조립 → 해상시운전·인도 → 선주(해운사)의 운항·중개(용선)·매각·해체",
+    "bm": "조선업체는 선박을 미리 수주한 뒤 1~3년에 걸쳐 건조해 인도하는 '선수주-후건조' 구조로, 계약 시점에 정해둔 신조선가와 건조 기간 중 바뀌는 강재·인건비 사이의 차이가 수익성을 좌우한다.",
+    "ksf": "① LNG운반선처럼 공정 오류 없이 지어내야 하는 고부가 선박의 설계·용접 기술력, ② 수년치 일감을 미리 쌓아둘 수 있는 수주 영업력과 그 일감을 처리할 도크(건조 공간)·인력 확보 능력, ③ 건조 기간 중 바뀌는 환율과 강재값에도 수익을 지킬 수 있는 원가 관리 능력",
+    "issue": "HD현대중공업은 올해 상선·엔진 수주 목표를 이미 초과 달성했지만 해양 부문은 목표의 5.3%에 그쳤고, 조선업계 전체는 3817만CGT(최소 3년치)의 수주잔량을 쌓았음에도 지난 10년간 종사자가 44% 줄어 1만~1만3000명의 인력 부족에 시달리고 있다."
+  },
+  "bcg": [
+    {
+      "titleKo": "CEO 90%가 \"AI로 득 봤다\"는데, 정작 \"사업 전체를 바꿨다\"는 26%뿐",
+      "title": "CEOs Are Starting to See Value from AI. Now Comes Execution.",
+      "url": "https://www.bcg.com/publications/2026/how-ceos-scale-ai-value",
+      "summary": "BCG는 매출 5억달러 이상 기업의 CEO 152명을 설문한 결과, 거의 9할(89%)이 특정 영역에서 AI로 비용 절감이나 매출 증대 효과를 봤다고 답했다고 밝혔어요. 하지만 응답 기업의 64%는 여전히 AI를 '파일럿' 수준으로만 돌리고 있었고, AI를 사업 전체의 변혁 과정에 녹여낸 기업은 26%에 그쳤어요. BCG는 CEO들이 꼽은 가장 흔한 장애물이 기술 자체가 아니라 'AI 투자와 구체적 재무 성과 사이의 불분명한 연결고리'였다고 밝혔어요. BCG는 성과를 낸 기업이 업무 프로세스를 다시 설계하고 사업을 end-to-end로 재구성할 가능성이 평균 기업보다 약 7배 높았다고 분석했어요.",
+      "soWhat": "오늘 다룬 오픈AI의 커서 재계약, 삼성·SK하이닉스의 HBM 조직개편 모두 결국 'AI 투자를 어떻게 실제 성과로 연결하느냐'는 이 보고서의 질문과 맞닿아 있어요. 컨설팅 관점에서는 기업의 AI 투자 규모보다, 그 투자가 파일럿에 머무는지 조직·프로세스까지 바꾸는 전사적 변화로 이어지는지를 봐야 투자의 실제 효과를 가늠할 수 있어요."
+    }
+  ],
+  "story": "오늘 이야기는 유럽 쪽에서 시작할게. 에스토니아가 러시아와 맞댄 국경 검문소 5곳을 최소 6개월간 닫아버렸어. 자국 보안당국이 8월 탈린에서 일어난 방화 사건과 11월의 또 다른 공격 시도를 러시아 정보기관 소행으로 지목했기 때문이야. 때마침 나토 외교장관들이 브뤼셀에 모여 러시아의 '사보타주·하이브리드 공격'에 대한 대응을 논의했는데, 에스토니아 외교장관은 ABC뉴스와의 인터뷰에서 미국과 나토가 푸틴을 더 세게 압박해야 한다고 촉구했어. 총리는 한발 더 나가 러시아와 국경을 열어둔 다른 나라들도 안보 위험에 노출될 수 있다고 경고했지.\n\n미국 쪽으로 가볼게. 이번 주 금요일(12월4일) 발표되는 11월 고용보고서가 Fed의 12월9일 금리 결정에 중요한 변수가 될 것으로 보여. ABC뉴스에 따르면 이코노미스트들은 11월 신규고용이 8만6000명 늘어날 걸로 보는데, 이건 10월의 16만5000명보다 거의 반토막 난 수치야. 그런데 물가는 거꾸로 뛰고 있어. Fed가 선호하는 물가지표(PCE)가 10월에 연 3.8%까지 올라서 목표치(2%)를 거의 2%포인트나 웃돌고 있거든. 그래서 시장은 벌써 12월 금리 '인상' 가능성을 91.5%까지 반영하고 있어 — 올해 내내 인하를 얘기하던 Fed가 이제는 인상을 저울질하는 역설적인 상황인 거야.\n\n한국으로 와볼게. 조선업계가 올해 9월 말 기준 3817만CGT(표준화선박톤수)의 수주잔량을 쌓아서 최소 3년치 일감을 확보했는데, 정작 현장에서는 1만~1만3000명의 인력이 모자란다는 경고가 나오고 있어. 스트레이츠타임스에 따르면 한국 조선업 종사자 수가 지난 10년간 44%나 줄었대. 일감은 쌓여가는데 그 일감을 처리할 사람이 없는 거지. 여기에 미국과의 1500억달러 규모 조선 협력 확대까지 더해지면 인력 수요는 더 커질 텐데, 원청·하청 간 임금 격차가 수급을 더 어렵게 만들고 있어. 다른 쪽에선 삼성전자와 SK하이닉스가 같은 HBM(고대역폭메모리) 경쟁에서 완전히 다른 해법을 들고 나왔어. 삼성은 메모리개발담당 직책을 없애고 사업부장이 개발실을 직접 이끄는 '통합' 체제로 바꿨고, SK하이닉스는 거꾸로 엔비디아·마이크로소프트·아마존 같은 빅테크 고객사별로 미국 현지에 전담 조직을 따로 만드는 '특화' 전략을 택했어. 삼성은 속도를, SK하이닉스는 고객 밀착을 각각 승부수로 던진 셈이야.\n\n테크 쪽에서는 오픈AI 얘기가 눈에 띄어. 오픈AI는 지난 8월 코딩 툴 '커서'(스페이스X가 인수한 뒤 지금은 '그록 빌드'로 이름이 바뀜)에서 자사 모델 제공을 11월12일부로 끊겠다고 밝혔었어. '일론 머스크 계열사들이 계약을 어긴 경험'을 근거로 들면서 말이야. 그런데 시한이 다가오자 일단 유예했고, 이번엔 아예 새 계약을 맺으며 차단 계획 자체를 접었어. '더 강한 보호장치'를 담았다는 설명을 붙였지만, 결국은 인기 코딩 생태계를 잃지 않으려는 쪽으로 입장을 바꾼 걸로 읽힐 수 있어.\n\n일본으로 가볼게. 일본 정부가 상장사 부담을 줄여주겠다며 주주제안에 필요한 요건을 훨씬 엄격하게 바꾸는 방안을 검토하고 있어. 지금은 의결권 1% 이상이나 '300단위' 이상만 6개월 들고 있으면 주주제안을 낼 수 있는데, 문제는 기업들이 액면분할로 '1단위'(보통 100주)당 필요한 돈을 계속 낮춰놓은 탓에 이 300단위 기준이 너무 쉬워졌다는 거야. 법이 바뀌면 도쿄증시 프라임 상장사 중간값 기업 기준으로 필요한 지분 규모가 최대 19배까지 커질 수 있대. 주주 친화적인 조치였던 액면분할이 거꾸로 행동주의 주주들의 진입장벽을 낮추는 부작용을 낳았고, 이제 정부가 그걸 되돌리려는 셈이야.\n\n오늘 다룬 BCG 보고서도 이 모든 흐름을 하나로 엮어줘. BCG가 매출 5억달러 이상 기업 CEO 152명을 설문했더니, 89%가 AI로 비용이나 매출에서 득을 봤다고 답했는데, 정작 AI를 사업 전체의 변화로 녹여낸 기업은 26%뿐이었어. 가장 큰 장애물은 기술이 아니라 'AI 투자와 재무 성과 사이의 불분명한 연결고리'였대. 오늘 다룬 오픈AI의 재계약이나 삼성·SK하이닉스의 조직개편도 결국 AI 투자를 진짜 성과로 연결하려는 몸부림이라는 점에서 이 보고서와 맞닿아 있어.\n\n오늘의 따라잡기에서 다룬 엔비디아 황젠쉰 얘기도 새로운 국면을 맞았어. 어제(12월3일) 그는 상원 은행위원회 공개청문회에 선서하고 단독 증인으로 나섰는데, 거기서 처음으로 \"우리 칩이 들어간 컴퓨터가 중국에 밀반입되고 있다고 생각한다\"고 공개 인정했어. 워런 상원의원은 그에게 \"대중에게도, 투자자에게도 거짓말을 했다\"고 몰아세웠고, 같은 날 엔비디아가 법무부로부터 소환장을 받은 사실까지 드러났어. 하원 비공개 인터뷰에서 \"기억나지 않는다\"로 버티던 그가 선서한 공개 석상에서는 더 이상 버틸 수 없었던 거지. 오늘 하루를 정리하면, 작은 도발에도 국경을 걸어 잠근 에스토니아, 식는 고용과 뜨거운 물가 사이에 낀 Fed, 일감은 쌓이는데 사람이 없는 한국 조선업, 같은 기술을 두고 정반대 해법을 택한 삼성·SK하이닉스, 강경책을 접은 오픈AI, 주주제안 장벽을 다시 높이려는 일본, 그리고 선서 앞에서 결국 인정할 수밖에 없었던 황젠쉰까지—겉으로 버텨왔던 것들이 하나씩 허물어지거나 검증대에 오른 하루였어."
+};
+const $ = (s,el=document)=>el.querySelector(s);
+const esc = s => (s==null?"":String(s));
+const nowKST = new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit'});
+if(BRIEFING.indices && BRIEFING.indices.length){ $("#indices").innerHTML = BRIEFING.indices.map(x=>{ const n=parseFloat(String(x.changePct).replace(/[^0-9.\-]/g,"")); const dir = n>0?"up":(n<0?"down":"flat"); const arrow = dir==="up"?"▲":(dir==="down"?"▼":"—"); return `<div class="idxcard"><div class="iname2">${esc(x.name)}</div><div class="ival">${esc(x.value)}</div><div class="ichg ${dir}">${arrow} ${esc(x.changePct)}%</div><div class="inote">${esc(x.note||"")}</div></div>`; }).join(""); } else { $("#indices").style.display="none"; }
+$("#meta").innerHTML = `<b><a href="archive.html" style="text-decoration:underline;text-decoration-color:var(--accent-soft)" title="지난 브리핑 모아보기">${esc(BRIEFING.dateLabel)}</a></b><span>·</span><span>${esc(BRIEFING.city||'Seoul')} · ${nowKST} KST 열람</span>`;
+$("#mood").textContent = BRIEFING.mood || "";
+$("#heads").innerHTML = BRIEFING.headliners.map(h=>`<li>${esc(h)}</li>`).join("");
+const cu = BRIEFING.catchup;
+if(cu){ $("#catchup").innerHTML = `<span class="ck">🕰️ 오늘의 따라잡기 — 처음부터 이해하기</span><h3>${esc(cu.topic)}</h3><p class="intro">${esc(cu.intro)}</p><ul class="tl">${(cu.timeline||[]).map(t=>`<li><span class="d">${esc(t.d)}</span>${esc(t.e)}</li>`).join("")}</ul><div class="why">${cu.why||""}</div>`; } else { $("#catchup").style.display="none"; }
+if(BRIEFING.story){ const storyParas = BRIEFING.story.split(/\n+/).map(p=>p.trim()).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join(""); $("#story").innerHTML = `<span class="sk">📖 오늘의 이야기</span>${storyParas}`; } else { $("#story").style.display="none"; }
+const navItems = [...BRIEFING.sections.map(s=>({id:s.id,no:s.no,title:s.title})), ...(BRIEFING.industry ? [{id:"industry",no:"🏭",title:"산업"}] : []), ...(BRIEFING.bcg && BRIEFING.bcg.length ? [{id:"bcg",no:"📘",title:"BCG"}] : []), ...(BRIEFING.hkmarket ? [{id:"hkmarket",no:"📺",title:"한경마켓"}] : [])];
+$("#nav").innerHTML = navItems.map(n=> `<a href="#${n.id}" data-id="${n.id}"><span class="n">${esc(n.no)}</span>${esc(n.title)}</a>`).join("");
+function srcHtml(s){ if(!s) return ""; const link = s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">원문(${esc(s.date)})↗</a>` : (s.date?` · ${esc(s.date)}`:""); return `<span class="item__src">${esc(s.name)}${link}</span>`; }
+function fieldRow(lab,val,cls){return val?`<div class="field ${cls||""}"><span class="lab">${lab}</span><span class="val">${val}</span></div>`:""}
+function termsRow(terms){ if(!terms||!terms.length) return ""; return `<div class="terms"><div class="th">📖 용어 풀이</div>${terms.map(t=>`<div class="t"><b>${esc(t.t)}</b> — ${esc(t.d)}</div>`).join("")}</div>`; }
+function vocabRow(v){ if(!v) return ""; return `<div class="jword"><span class="jw-badge">🇯🇵 오늘의 비즈니스 일본어</span><span class="jw-text"><b>${esc(v.w)}</b> <span class="jw-r">(${esc(v.r)})</span> — ${esc(v.m)}</span></div>`; }
+function itemCard(it){ return `<article class="item open"><button class="item__head" aria-expanded="true" type="button"><span class="tag">${esc(it.tag)}</span><span><span class="item__title">${esc(it.title)}</span><br>${srcHtml(it.source)}</span><span class="chev">▾</span></button><div class="item__wrap"><div class="item__body"><div class="item__inner">${fieldRow("무슨 일",it.f1)}${fieldRow("그동안의 이야기",it.f2,"story")}${fieldRow("So What",it.f3)}${termsRow(it.terms)}${vocabRow(it.vocab)}</div></div></div></article>`; }
+let html = BRIEFING.sections.map(s=>`<section class="block" id="${s.id}"><div class="shead"><span class="no">${esc(s.no)}</span><h2>${esc(s.title)}</h2><span class="slug">${esc(s.slug)}</span></div>${s.items.map(itemCard).join("")}</section>`).join("");
+if(BRIEFING.industry){ const ind=BRIEFING.industry; const indRows=[["밸류체인",ind.valueChain],["비즈니스모델",ind.bm],["경쟁력 요소",ind.ksf],["최대 이슈",ind.issue]].map(([lab,val])=>fieldRow(lab,esc(val))).join(""); html += `<section class="block" id="industry"><div class="shead"><span class="no">🏭</span><h2>오늘의 산업 소개</h2><span class="slug">Industry</span></div><div class="industrycard"><span class="ik">🏭 오늘의 산업 소개</span><div class="iname">${esc(ind.name||"")}</div><div class="ifields">${indRows}</div></div></section>`; }
+if(BRIEFING.bcg && BRIEFING.bcg.length){ const bcgItems=BRIEFING.bcg.map(b=>`<div class="bcgitem"><div class="btitle">${esc(b.titleKo)}</div><div class="borig">${esc(b.title)}</div><p class="bsum">${esc(b.summary)}</p><div class="bsw"><b>So What</b> — ${esc(b.soWhat)}</div><a class="blink" href="${esc(b.url)}" target="_blank" rel="noopener">원문 보기 ↗</a></div>`).join(""); html += `<section class="block" id="bcg"><div class="shead"><span class="no">📘</span><h2>BCG 인사이트</h2><span class="slug">BCG Publications</span></div>${bcgItems}</section>`; }
+if(BRIEFING.hkmarket){ const hk=BRIEFING.hkmarket; const hkTopics=(hk.topics||[]).map(t=>`<div class="hktopic"><div class="httl">${esc(t.topic)}</div><div class="hdet">${esc(t.detail)}</div></div>`).join(""); html += `<section class="block" id="hkmarket"><div class="shead"><span class="no">📺</span><h2>한경코리아마켓</h2><span class="slug">YouTube Morning Brief</span></div><div class="hkmeta">${esc(hk.broadcastLabel||"")} · <a href="${esc(hk.videoUrl||"")}" target="_blank" rel="noopener">${esc(hk.videoTitle||"원본 방송 보기")} ↗</a></div>${hkTopics}</section>`; }
+$("#main").innerHTML = html;
+$("#main").insertAdjacentHTML("beforeend",`<footer>소스 정책: BBC · ABC · 조선비즈(산업) · TechCrunch · ZDNet · Gizmodo · 일본 주요 경제매체 · BCG · 한경코리아마켓(유튜브) — 작성 시점 검색·교차 확인 기준.<br>전황·시세는 빠르게 변하므로 중요한 판단 전 원문 확인 권장.<br>💡 매일 아침 9:30 KST에 이 페이지가 자동으로 새 브리핑으로 갱신됩니다. · 📚 <a href="archive.html">지난 브리핑 모아보기</a></footer>`);
+document.querySelectorAll(".item__head").forEach(h=>{ h.addEventListener("click",()=>{ const it=h.closest(".item"); const open=it.classList.toggle("open"); h.setAttribute("aria-expanded",open?"true":"false"); }); });
+const allBtn=$("#toggleAll"), allLab=$("#toggleAllLabel");
+allBtn.addEventListener("click",()=>{ const items=[...document.querySelectorAll(".item")]; const anyClosed=items.some(i=>!i.classList.contains("open")); items.forEach(i=>{i.classList.toggle("open",anyClosed); i.querySelector(".item__head").setAttribute("aria-expanded",anyClosed?"true":"false");}); allLab.textContent=anyClosed?"접기":"펼치기"; });
+const root=document.documentElement;
+$("#theme").addEventListener("click",()=>{root.setAttribute("data-theme", root.getAttribute("data-theme")==="dark"?"light":"dark");});
+$("#print").addEventListener("click",()=>window.print());
+const links=[...document.querySelectorAll(".navlinks a")];
+const spy=new IntersectionObserver(ents=>{ ents.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle("active",l.dataset.id===e.target.id));}}); },{rootMargin:"-45% 0px -50% 0px"});
+document.querySelectorAll("section.block").forEach(s=>spy.observe(s));
+</script>
+</body>
+</html>
